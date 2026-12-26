@@ -1,8 +1,8 @@
 export const NAV_LINKS = [
-  { href: '#about', label: 'About' },
-  { href: '#experience', label: 'Experience' },
-  { href: '#services', label: 'Services' },
   { href: '#projects', label: 'Projects' },
+  { href: '#about', label: 'About' },
+  { href: '#services', label: 'Services' },
+  { href: '#experience', label: 'Studios' },
   { href: '#certifications', label: 'Credentials' },
 ];
 
@@ -25,7 +25,7 @@ export const PHILOSOPHY_ITEMS = [
     num: '02',
     title: 'Design With Precision',
     description:
-      'Clean AutoCAD plans, realistic 3D visuals, and thoughtful material palettes that balance beauty with everyday function.',
+      'Clean layouts, realistic 3D visuals, and thoughtful material palettes that balance beauty with everyday function.',
   },
   {
     num: '03',
@@ -37,7 +37,7 @@ export const PHILOSOPHY_ITEMS = [
 
 export const STATS = [
   { target: 4, suffix: '', label: 'Design Firms & Studios', pct: 80 },
-  { target: 3, suffix: '+', label: 'Years Experience', pct: 75 },
+  { target: 15, suffix: '', label: 'Curated Projects', pct: 88 },
   { target: 100, suffix: '%', label: 'Client Focus', pct: 100 },
   { target: 5, suffix: '', label: 'Design Certifications', pct: 100 },
 ];
@@ -50,8 +50,6 @@ export const EXPERIENCES = [
     company: 'Spacewood',
     city: 'Mohali, Punjab',
     area: 'Sector 82, JLPL Industrial Area',
-    highlights: [],
-    note: 'Plot No. 710–711, First Floor, JLPL Industrial Area, Sector 82, Mohali, Punjab — collaborating on interior projects across India and worldwide.',
   },
   {
     current: false,
@@ -61,26 +59,14 @@ export const EXPERIENCES = [
     city: 'Chandigarh, India',
     area: 'Residential Interiors',
     badge: 'Performance Champion',
-    highlights: [
-      'Led end-to-end client journeys from initial brief to functional, aesthetic home interiors.',
-      'Delivered detailed 2D AutoCAD drawings and space-efficient layouts for precise execution.',
-      'Built 3D visualizations and material boards while coordinating vendors and contractors.',
-    ],
-    note: '',
   },
   {
     current: false,
     period: 'Jul 2024 – Nov 2024',
     role: 'Interior Design Intern',
-    company: 'Laymans Architecture',
+    company: "Layman's Architecture",
     city: 'Srinagar, J&K',
     area: 'Architecture & Interiors',
-    highlights: [
-      'Produced accurate CAD drawings, detailed sketches, and 3D models for client sign-off.',
-      'Tracked project timelines and budgets to maintain quality within scope.',
-      'Reviewed and refreshed pricing policies to align with current market benchmarks.',
-    ],
-    note: '',
   },
   {
     current: false,
@@ -89,16 +75,11 @@ export const EXPERIENCES = [
     company: 'Tahiliani Homes',
     city: 'Delhi, India',
     area: 'Luxury Design Studio',
-    highlights: [
-      'Conducted site visits to verify construction progress and updated working CAD drawings.',
-      'Contributed spatial concepts and problem-solving ideas during design brainstorming.',
-    ],
-    note: '',
   },
 ];
 
 export const EDUCATION = {
-  degree: 'Bachelor in Interior Design',
+  degree: 'Bachelor of Science (B.Sc.) – Interior Design',
   institution: 'Chandigarh University, Mohali, India',
   period: '2021 – 2024',
 };
@@ -120,125 +101,250 @@ export const SERVICES = [
     icon: 'Home',
     title: 'Residential Interiors',
     description:
-      'Tailored homes across 1BHK, 2BHK, 3BHK, studio apartments, and luxury bungalows built around real living.',
-    tags: ['Apartments', 'Luxury Bungalows', 'Space Planning'],
+      'Tailored homes across 1BHK, 2BHK, 3BHK, studio apartments, and luxury bungalows.',
+    tags: ['Apartments', 'Bungalows', 'Space Planning'],
   },
   {
     num: '02',
     icon: 'Building2',
     title: 'Commercial Spaces',
     description:
-      'Clear, efficient, brand-aligned layouts for medical clinics, hospitals, and hardware showrooms.',
-    tags: ['Clinics & Hospitals', 'Showrooms', 'Ergonomic Flow'],
+      'Brand-aligned interiors for boutiques, offices, hospitality spaces, and showrooms.',
+    tags: ['Boutiques', 'Showrooms', 'Offices'],
   },
   {
     num: '03',
     icon: 'Box',
     title: '3D Visualization',
     description:
-      'Photorealistic SketchUp and Lumion renders that let clients step inside the space before work begins.',
+      'Photorealistic SketchUp and Lumion renders before execution begins.',
     tags: ['SketchUp 3D', 'Lumion', 'Photorealism'],
   },
   {
     num: '04',
     icon: 'LayoutGrid',
-    title: 'Floor Plans & CAD',
+    title: 'Space Planning',
     description:
-      'Accurate 2D architectural drawings, furniture layouts, and technical documentation built for site execution.',
-    tags: ['AutoCAD 2D', 'Working Drawings', 'Furniture Layouts'],
+      'Ergonomic layouts, circulation flow, and furniture zoning tailored to every room.',
+    tags: ['Layouts', 'Circulation', 'Furniture'],
   },
   {
     num: '05',
     icon: 'Sparkles',
     title: 'Concept & Materials',
     description:
-      'Cohesive mood boards, finish palettes, lighting intent, and furniture curation tailored to budget.',
-    tags: ['Concept Planning', 'Material Selection', 'Furniture'],
+      'Cohesive finish palettes, lighting intent, and custom furniture curation.',
+    tags: ['Concepts', 'Materials', 'Styling'],
   },
   {
     num: '06',
     icon: 'ClipboardList',
     title: 'Site & Client Delivery',
     description:
-      'Hands-on client guidance, timeline tracking, budget discipline, and vendor/contractor coordination.',
-    tags: ['Site Oversight', 'Budgets', 'Vendor Coordination'],
+      'Timeline discipline, budget control, and close vendor coordination.',
+    tags: ['Oversight', 'Budgets', 'Vendors'],
   },
 ];
 
 export const PROJECT_FILTERS = [
   { id: 'all', label: 'All' },
   { id: 'residential', label: 'Residential' },
+  { id: 'retail', label: 'Retail & Showrooms' },
   { id: 'commercial', label: 'Commercial' },
-  { id: 'healthcare', label: 'Healthcare' },
-  { id: 'retail', label: 'Showrooms' },
+  { id: 'hospitality', label: 'Hospitality' },
 ];
 
+export const PROJECT_STUDIOS = [
+  { id: 'all', label: 'All Studios' },
+  { id: 'Tahiliani Homes', label: 'Tahiliani Homes' },
+  { id: "Layman's Architecture", label: "Layman's Architecture" },
+  { id: 'Chandigarh University', label: 'Chandigarh University' },
+];
+
+const workList = (slug, count) =>
+  Array.from({ length: count }, (_, i) => `/work/${slug}/${String(i + 1).padStart(2, '0')}.jpg`);
+
+/* 15 curated photo & 3D render projects (79 original full-res PDF images — zero CAD/drawings) */
 export const PROJECTS = [
   {
-    id: 'luxury-bungalow',
-    title: 'Luxury Bungalow Interiors',
-    subtitle: 'Full-Home Concept • Custom Finishes',
+    id: 'buchpora-house',
+    title: 'Buchpora House',
     category: 'residential',
     categoryLabel: 'Residential',
-    year: '2025',
-    alt: 'Luxury Bungalow Living Space',
-    image:
-      'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80',
-  },
-  {
-    id: '3bhk-apartment',
-    title: '3BHK Contemporary Residence',
-    subtitle: 'Warm Minimalism • Space Optimization',
-    category: 'residential',
-    categoryLabel: 'Residential',
-    year: '2025',
-    alt: 'Contemporary 3BHK Living Room',
-    image:
-      'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=800&q=80',
-  },
-  {
-    id: '2bhk-studio',
-    title: '2BHK & Studio Apartments',
-    subtitle: 'Smart Storage • Compact Ergonomics',
-    category: 'residential',
-    categoryLabel: 'Residential',
+    studio: "Layman's Architecture",
+    firm: "Layman's Architecture · Srinagar",
     year: '2024',
-    alt: 'Modern 2BHK Apartment Interior',
-    image:
-      'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=800&q=80',
+    alt: 'Buchpora House interior 3D render',
+    image: '/work/buchpora-house/01.jpg',
+    images: workList('buchpora-house', 16),
   },
   {
-    id: 'medical-clinic',
-    title: 'Medical Clinic & Hospital Interiors',
-    subtitle: 'Calm Wayfinding • Hygienic Materials',
-    category: 'healthcare',
-    categoryLabel: 'Healthcare',
-    year: '2024',
-    alt: 'Clean Modern Medical Clinic Space',
-    image:
-      'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=800&q=80',
-  },
-  {
-    id: 'hardware-showroom',
-    title: 'Hardware & Architectural Showroom',
-    subtitle: 'Display Zoning • Customer Flow',
+    id: 'thesis-boutique',
+    title: 'Branding in Clothing Boutiques',
     category: 'retail',
-    categoryLabel: 'Showroom',
+    categoryLabel: 'Thesis',
+    studio: 'Chandigarh University',
+    firm: 'Chandigarh University',
     year: '2024',
-    alt: 'Architectural Retail Showroom',
-    image:
-      'https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=800&q=80',
+    alt: 'Clothing boutique thesis 3D render',
+    image: '/work/thesis-boutique/01.jpg',
+    images: workList('thesis-boutique', 8),
   },
   {
-    id: 'commercial-lounge',
-    title: 'Commercial Reception & Lounge',
-    subtitle: 'Warm Lighting • Brand Presence',
+    id: 'tt-qutab-garden',
+    title: 'Tarun Tahiliani – Qutab Garden',
+    category: 'retail',
+    categoryLabel: 'Retail',
+    studio: 'Tahiliani Homes',
+    firm: 'Tahiliani Homes · New Delhi',
+    year: '2023',
+    alt: 'Tarun Tahiliani Qutab Garden flagship store',
+    image: '/work/tt-qutab-garden/01.jpg',
+    images: workList('tt-qutab-garden', 5),
+  },
+  {
+    id: 'tt-factory',
+    title: 'Tarun Tahiliani – Factory',
     category: 'commercial',
     categoryLabel: 'Commercial',
+    studio: 'Tahiliani Homes',
+    firm: 'Tahiliani Homes · Gurugram',
     year: '2023',
-    alt: 'Modern Commercial Lounge',
-    image:
-      'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=800&q=80',
+    alt: 'Tarun Tahiliani Factory Gurugram interior',
+    image: '/work/tt-factory/01.jpg',
+    images: workList('tt-factory', 5),
+  },
+  {
+    id: 'araya-bagh',
+    title: 'Araya Bagh',
+    category: 'residential',
+    categoryLabel: 'Residential',
+    studio: 'Tahiliani Homes',
+    firm: 'Tahiliani Homes · Delhi',
+    year: '2023',
+    alt: 'Araya Bagh Delhi completed space',
+    image: '/work/araya-bagh/01.jpg',
+    images: workList('araya-bagh', 5),
+  },
+  {
+    id: 'house-in-the-woods',
+    title: 'House in the Woods',
+    category: 'residential',
+    categoryLabel: 'Residential',
+    studio: 'Tahiliani Homes',
+    firm: 'Tahiliani Homes',
+    year: '2023',
+    alt: 'House in the Woods interior view',
+    image: '/work/house-in-the-woods/01.jpg',
+    images: workList('house-in-the-woods', 2),
+  },
+  {
+    id: 'hotel-khanyaar',
+    title: 'Hotel Khanyaar',
+    category: 'hospitality',
+    categoryLabel: 'Hospitality',
+    studio: "Layman's Architecture",
+    firm: "Layman's Architecture · Srinagar",
+    year: '2024',
+    alt: 'Hotel Khanyaar 3D reception render',
+    image: '/work/hotel-khanyaar/01.jpg',
+    images: workList('hotel-khanyaar', 4),
+  },
+  {
+    id: 'bhat-implex',
+    title: 'Bhat Implex Hardware Store',
+    category: 'retail',
+    categoryLabel: 'Showroom',
+    studio: "Layman's Architecture",
+    firm: "Layman's Architecture · Srinagar",
+    year: '2024',
+    alt: 'Bhat Implex hardware showroom 3D view',
+    image: '/work/bhat-implex/01.jpg',
+    images: workList('bhat-implex', 4),
+  },
+  {
+    id: 'kashmir-garh',
+    title: 'Kashmir Garh',
+    category: 'retail',
+    categoryLabel: 'Retail',
+    studio: "Layman's Architecture",
+    firm: "Layman's Architecture · Srinagar",
+    year: '2024',
+    alt: 'Kashmir Garh retail 3D render',
+    image: '/work/kashmir-garh/01.jpg',
+    images: workList('kashmir-garh', 4),
+  },
+  {
+    id: 'shahjee-store',
+    title: 'ShahJee Paper Mache Store',
+    category: 'retail',
+    categoryLabel: 'Retail',
+    studio: "Layman's Architecture",
+    firm: "Layman's Architecture · Srinagar",
+    year: '2024',
+    alt: 'ShahJee Paper Mache Store 3D view',
+    image: '/work/shahjee-store/01.jpg',
+    images: workList('shahjee-store', 4),
+  },
+  {
+    id: 'dr-house',
+    title: 'DR. House',
+    category: 'residential',
+    categoryLabel: 'Residential',
+    studio: "Layman's Architecture",
+    firm: "Layman's Architecture · Srinagar",
+    year: '2024',
+    alt: 'DR. House residential 3D interior',
+    image: '/work/dr-house/01.jpg',
+    images: workList('dr-house', 4),
+  },
+  {
+    id: 'dr-shoaib-attic',
+    title: 'Dr. Shoaib Khanday Attic',
+    category: 'residential',
+    categoryLabel: 'Residential',
+    studio: "Layman's Architecture",
+    firm: "Layman's Architecture · Srinagar",
+    year: '2024',
+    alt: 'Dr. Shoaib Khanday attic room 3D view',
+    image: '/work/dr-shoaib-attic/01.jpg',
+    images: workList('dr-shoaib-attic', 7),
+  },
+  {
+    id: 'wooden-kitchen-bath',
+    title: 'Wooden Kitchen & Bathroom',
+    category: 'residential',
+    categoryLabel: 'Residential',
+    studio: "Layman's Architecture",
+    firm: "Layman's Architecture · Srinagar",
+    year: '2024',
+    alt: 'Wooden kitchen 3D render',
+    image: '/work/wooden-kitchen-bath/01.jpg',
+    images: workList('wooden-kitchen-bath', 6),
+  },
+  {
+    id: 'mr-mohsin-office',
+    title: 'Mr. Mohsin Office',
+    category: 'commercial',
+    categoryLabel: 'Commercial',
+    studio: "Layman's Architecture",
+    firm: "Layman's Architecture · Srinagar",
+    year: '2024',
+    alt: 'Mr. Mohsin Office completed photo',
+    image: '/work/mr-mohsin-office/01.jpg',
+    images: workList('mr-mohsin-office', 4),
+  },
+  {
+    id: 'cafe-sketchup',
+    title: 'Café Concept',
+    category: 'commercial',
+    categoryLabel: 'Commercial',
+    studio: 'Chandigarh University',
+    firm: 'Chandigarh University · Mohali',
+    year: '2023',
+    alt: '3D SketchUp café render',
+    image: '/work/cafe-sketchup/01.jpg',
+    images: workList('cafe-sketchup', 1),
   },
 ];
 
@@ -255,32 +361,27 @@ export const CERTIFICATIONS = [
   {
     tag: 'CERTIFIED',
     title: 'AutoCAD',
-    description:
-      '2D architectural drafting, working drawings, elevations, and precise spatial documentation.',
+    description: '2D drafting, elevations, and working documentation.',
   },
   {
     tag: 'CERTIFIED',
     title: 'Photorealism',
-    description:
-      'Realistic lighting, textures, and visualization pipelines for lifelike client presentations.',
+    description: 'Realistic lighting, textures, and visualization pipelines.',
   },
   {
     tag: 'CERTIFIED',
     title: 'Adobe Photoshop',
-    description:
-      'Post-production rendering enhancement, mood boards, and presentation visuals.',
+    description: 'Rendering post-production and presentation visuals.',
   },
   {
     tag: 'CERTIFIED',
     title: 'Adobe Illustrator',
-    description:
-      'Clean vector layouts, spatial diagrams, and visual presentation systems.',
+    description: 'Vector diagrams and clean presentation systems.',
   },
   {
     tag: 'CERTIFIED',
     title: 'Corel',
-    description:
-      'Graphic drafting, layout composition, and client presentation collateral.',
+    description: 'Layout composition and presentation collateral.',
   },
 ];
 

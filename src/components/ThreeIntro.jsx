@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import * as THREE from 'three';
+import { WanderLoader } from './UiPrimitives';
 
-const EASE = [0.22, 1, 0.36, 1];
+const EASE = [0.16, 1, 0.3, 1];
 const Z_REST = 'ainab'.split('');
 const R_REST = 'afiqi'.split('');
+const INTRO_DURATION_MS = 4600;
 
 export default function ThreeIntro({ onComplete }) {
   const containerRef = useRef(null);
@@ -15,7 +17,21 @@ export default function ThreeIntro({ onComplete }) {
   const [stage, setStage] = useState('hi');
   const [zCount, setZCount] = useState(0); // 0..5 letters written: a, i, n, a, b
   const [rCount, setRCount] = useState(0); // 0..5 letters written: a, f, i, q, i
+  const [progress, setProgress] = useState(0);
   const [leaving, setLeaving] = useState(false);
+
+  // Smooth rAF-synced loading percentage (0 -> 100%)
+  useEffect(() => {
+    const start = performance.now();
+    let raf;
+    const tick = (now) => {
+      const pct = Math.min(((now - start) / INTRO_DURATION_MS) * 100, 100);
+      setProgress(pct);
+      if (pct < 100) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, []);
 
   const measureZ = () => {
     const widths = Z_REST.map((_, i) => {
@@ -51,29 +67,23 @@ export default function ThreeIntro({ onComplete }) {
     // 1. Hi there● rises, "I am an Interior Designer" & Z ● R wings arrive
     schedule(() => setStage('wings'), 950);
 
-    // 2. Z starts stepping left one letter at a time; R vibrates
-    const zStart = 1750;
-    const stepMs = 260;
+    // 2. Z and R start writing their remaining letters TOGETHER at the exact same pace
+    const writeStart = 1850;
+    const stepMs = 300;
     schedule(() => {
       measureZ();
-      setStage('writeZ');
-    }, zStart);
+      setStage('write');
+    }, writeStart);
 
     Z_REST.forEach((_, idx) => {
-      schedule(() => setZCount(idx + 1), zStart + 80 + idx * stepMs);
+      schedule(() => {
+        setZCount(idx + 1);
+        setRCount(idx + 1);
+      }, writeStart + 90 + idx * stepMs);
     });
 
-    // 3. After Zainab finishes, R stops vibrating and writes afiqi letter-by-letter
-    const rStart = zStart + 80 + Z_REST.length * stepMs + 140;
-    schedule(() => setStage('writeR'), rStart);
-
-    R_REST.forEach((_, idx) => {
-      schedule(() => setRCount(idx + 1), rStart + 80 + idx * stepMs);
-    });
-
-    // 4. Calm hold on complete name, then dissolve seamlessly into Hero
-    const totalMs = rStart + 80 + R_REST.length * stepMs + 950;
-    schedule(handleDismiss, totalMs);
+    // 3. Calm hold on complete name, then dissolve seamlessly into Hero
+    schedule(handleDismiss, INTRO_DURATION_MS);
 
     return () => {
       timers.forEach((id) => window.clearTimeout(id));
@@ -218,8 +228,8 @@ export default function ThreeIntro({ onComplete }) {
     };
   }, []);
 
-  const wingsActive = stage === 'wings' || stage === 'writeZ' || stage === 'writeR';
-  const rVibrating = stage === 'writeZ';
+  const wingsActive = stage === 'wings' || stage === 'write';
+  const rVibrating = false;
 
   // Exact pixel offset remaining to the right of the currently written letters in "Zainab"
   // So Z shifts LEFT by ONLY the exact width of each newly written letter!
@@ -323,7 +333,7 @@ export default function ThreeIntro({ onComplete }) {
               >
                 <motion.span
                   animate={{ x: remainingZShift }}
-                  transition={{ duration: 0.34, ease: EASE }}
+                  transition={{ duration: 0.44, ease: EASE }}
                   className="flex items-baseline will-change-transform"
                 >
                   <span className="inline-block text-4xl font-extrabold leading-none tracking-tight text-neutral-950 sm:text-7xl">
@@ -362,7 +372,7 @@ export default function ThreeIntro({ onComplete }) {
                                   scaleY: 0.85,
                                 }
                           }
-                          transition={{ duration: 0.34, ease: EASE }}
+                          transition={{ duration: 0.44, ease: EASE }}
                           className="inline-block origin-bottom-left text-4xl font-extrabold leading-none tracking-tight text-neutral-950 sm:text-7xl"
                         >
                           {ch}
@@ -434,7 +444,7 @@ export default function ThreeIntro({ onComplete }) {
                                 scaleY: 0.85,
                               }
                         }
-                        transition={{ duration: 0.34, ease: EASE }}
+                        transition={{ duration: 0.44, ease: EASE }}
                         className="inline-block origin-bottom-left text-4xl font-extrabold leading-none tracking-tight text-neutral-950 sm:text-7xl"
                       >
                         {ch}
@@ -447,14 +457,28 @@ export default function ThreeIntro({ onComplete }) {
           </div>
         </div>
 
-        {/* Bottom Progress Hairline */}
-        <div className="mt-6 h-[2px] w-44 overflow-hidden rounded-full bg-neutral-200" aria-hidden="true">
-          <motion.span
-            className="block h-full w-full origin-left bg-[#ff4d00]"
-            initial={{ scaleX: 0 }}
-            animate={{ scaleX: 1 }}
-            transition={{ duration: 5.55, ease: 'linear' }}
-          />
+        {/* Upgraded Animated Progress Bar + Spark Tip + Live % + Wander Cubes */}
+        <div className="mt-7 flex w-56 flex-col items-center gap-3" aria-hidden="true">
+          <div className="flex w-full items-center justify-between text-[10px] font-bold uppercase tracking-[0.18em] text-neutral-400">
+            <span>Loading Portfolio</span>
+            <span className="tabular-nums text-[#ff4d00]">{Math.round(progress)}%</span>
+          </div>
+          <div className="relative h-[3px] w-full overflow-hidden rounded-full bg-neutral-200/90">
+            <motion.span
+              className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-neutral-950 via-[#ff4d00] to-[#ff7a3d]"
+              style={{ width: `${progress}%` }}
+            />
+            <span
+              className="absolute inset-y-0 w-10 bg-gradient-to-r from-transparent via-white/80 to-transparent"
+              style={{
+                left: `calc(${progress}% - 20px)`,
+                opacity: progress > 4 && progress < 99 ? 1 : 0,
+              }}
+            />
+          </div>
+          <div className="mt-1">
+            <WanderLoader size="sm" label="Loading portfolio" />
+          </div>
         </div>
       </div>
     </motion.div>

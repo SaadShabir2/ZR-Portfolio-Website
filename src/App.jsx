@@ -60,6 +60,22 @@ export default function App() {
   const [showIntro, setShowIntro] = useState(shouldShowIntro);
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('');
+  const [showFloatPill, setShowFloatPill] = useState(false);
+  const [preselectedSubject, setPreselectedSubject] = useState('');
+
+  useEffect(() => {
+    const onScroll = () => {
+      setShowFloatPill(window.scrollY > 420);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  const request3DConcept = () => {
+    setPreselectedSubject('3D Rendering & Architectural Visualization');
+    setMenuOpen(false);
+  };
 
   useEffect(() => {
     if (showIntro) {
@@ -71,7 +87,7 @@ export default function App() {
   }, [showIntro]);
 
   useEffect(() => {
-    const ids = ['about', 'experience', 'services', 'projects', 'certifications', 'contact'];
+    const ids = ['projects', 'about', 'services', 'experience', 'certifications', 'contact'];
     const sections = ids.map((id) => document.getElementById(id)).filter(Boolean);
     if (!('IntersectionObserver' in window) || sections.length === 0) return undefined;
 
@@ -100,13 +116,13 @@ export default function App() {
         {showIntro && <ThreeIntro onComplete={() => setShowIntro(false)} />}
       </AnimatePresence>
 
-      {/* Sticky Header */}
-      <header className="sticky top-0 z-50 border-b border-neutral-200 bg-white/95 backdrop-blur-md">
+      {/* Sticky Dark Night Header for Christmas Santa & Snow Bar */}
+      <header className="sticky top-0 z-50 border-b border-neutral-800 bg-[#0a0a0a]/95 backdrop-blur-md">
         <nav
           aria-label="Primary navigation"
-          className="mx-auto flex max-w-[1140px] items-center justify-between px-5 py-3.5 md:px-6"
+          className="mx-auto flex max-w-[1140px] items-center justify-between px-5 py-3 md:px-6"
         >
-          <a href="#top" className="whitespace-nowrap text-xl font-extrabold tracking-tight text-slate-900">
+          <a href="#top" className="whitespace-nowrap text-xl font-extrabold tracking-tight text-white">
             Zainab Rafiqi
           </a>
 
@@ -119,7 +135,7 @@ export default function App() {
                   <a
                     href={link.href}
                     className={`relative text-sm font-semibold transition-colors ${
-                      isActive ? 'text-slate-900' : 'text-slate-500 hover:text-slate-900'
+                      isActive ? 'text-white' : 'text-neutral-400 hover:text-white'
                     }`}
                   >
                     {link.label}
@@ -137,13 +153,13 @@ export default function App() {
             <li>
               <a
                 href="#contact"
-                className={`rounded-lg px-4 py-2 text-sm font-semibold text-white transition-all ${
+                className={`rounded-lg px-4 py-2 text-sm font-semibold transition-all ${
                   activeSection === '#contact'
-                    ? 'bg-[#ff4d00] shadow-lg shadow-[#ff4d00]/30'
-                    : 'bg-neutral-950 hover:-translate-y-0.5 hover:bg-neutral-800'
+                    ? 'bg-[#ff4d00] text-white shadow-lg shadow-[#ff4d00]/30'
+                    : 'bg-white text-neutral-950 hover:-translate-y-0.5 hover:bg-neutral-200'
                 }`}
               >
-                Get in Touch
+                Design Your Space
               </a>
             </li>
           </ul>
@@ -154,7 +170,7 @@ export default function App() {
             aria-label="Toggle navigation menu"
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen((prev) => !prev)}
-            className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 text-slate-900 md:hidden cursor-pointer"
+            className="flex h-10 w-10 items-center justify-center rounded-lg border border-neutral-700 text-white md:hidden cursor-pointer"
           >
             {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -168,7 +184,7 @@ export default function App() {
               animate={{ opacity: 1, height: 'auto' }}
               exit={{ opacity: 0, height: 0 }}
               transition={{ duration: 0.25, ease: KINETIC_EASE }}
-              className="overflow-hidden border-t border-slate-200 bg-white px-5 md:hidden"
+              className="overflow-hidden border-t border-neutral-800 bg-[#0a0a0a] px-5 md:hidden"
             >
               <div className="flex flex-col gap-1 py-3">
                 {NAV_LINKS.map((link) => (
@@ -176,7 +192,7 @@ export default function App() {
                     <a
                       href={link.href}
                       onClick={handleNavClick}
-                      className="block rounded-lg px-2 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 hover:text-slate-900"
+                      className="block rounded-lg px-2 py-2.5 text-sm font-semibold text-neutral-300 hover:bg-neutral-900 hover:text-white"
                     >
                       {link.label}
                     </a>
@@ -186,9 +202,9 @@ export default function App() {
                   <a
                     href="#contact"
                     onClick={handleNavClick}
-                    className="block rounded-lg bg-slate-900 py-2.5 text-center text-sm font-semibold text-white"
+                    className="block rounded-lg bg-[#ff4d00] py-2.5 text-center text-sm font-semibold text-white"
                   >
-                    Get in Touch
+                    Design Your Space
                   </a>
                 </li>
               </div>
@@ -247,16 +263,17 @@ export default function App() {
               className="flex flex-col justify-center gap-3 sm:flex-row sm:gap-4"
             >
               <a
-                href="#projects"
+                href="#contact"
                 className="rounded-lg bg-neutral-950 px-7 py-3 text-sm font-semibold text-white transition hover:-translate-y-0.5 hover:bg-neutral-800"
               >
-                View My Work
+                Design Your Space
               </a>
               <a
                 href="#contact"
-                className="rounded-lg border border-neutral-300 bg-white px-7 py-3 text-sm font-semibold text-neutral-950 transition hover:-translate-y-0.5 hover:border-neutral-950"
+                onClick={request3DConcept}
+                className="rounded-lg border border-neutral-300 bg-white px-7 py-3 text-sm font-semibold text-neutral-950 transition hover:-translate-y-0.5 hover:border-[#ff4d00] hover:text-[#ff4d00]"
               >
-                Get In Touch
+                Request a 3D Concept
               </a>
             </motion.div>
 
@@ -270,6 +287,9 @@ export default function App() {
             </motion.p>
           </div>
         </section>
+
+        {/* Work FIRST — Featured Projects right below Hero */}
+        <ProjectSection />
 
         {/* Philosophy & Stats Section */}
         <section id="about" className="bg-[#0a0a0a] py-20 text-white md:py-24">
@@ -316,149 +336,6 @@ export default function App() {
                 <StatRingCard key={stat.label} {...stat} />
               ))}
             </div>
-          </div>
-        </section>
-
-        {/* Experience Section */}
-        <section id="experience" className="bg-[#FAFAFA] py-20 md:py-24">
-          <div className="mx-auto max-w-[1140px] px-5 md:px-6">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.25 }}
-              transition={{ duration: 0.65, ease: KINETIC_EASE }}
-            >
-              <p className="mb-2 text-xs font-extrabold uppercase tracking-[0.14em] text-[#ff4d00]">
-                Career
-              </p>
-              <h2 className="mb-3 text-3xl font-extrabold tracking-tight text-neutral-950 md:text-4xl">
-                Experience
-              </h2>
-              <p className="max-w-2xl text-neutral-500">
-                From boutique internships in Delhi and Srinagar to leading residential delivery in Chandigarh and Mohali.
-              </p>
-            </motion.div>
-
-            <div className="mt-12 space-y-6">
-              {EXPERIENCES.map((exp, idx) => {
-                const CardInner = (
-                  <div className="p-6 md:p-9">
-                    <div className="flex flex-wrap items-start justify-between gap-4">
-                      <div>
-                        <div className="mb-3 flex flex-wrap items-center gap-2.5">
-                          {exp.current && (
-                            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ff4d00]/10 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-[#ff4d00]">
-                              <span className="live-dot-pulse h-1.5 w-1.5 rounded-full bg-[#ff4d00]" aria-hidden="true" />
-                              Current
-                            </span>
-                          )}
-                          {exp.badge && (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-neutral-950 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white">
-                              <Award className="h-3 w-3 text-[#ff4d00]" aria-hidden="true" />
-                              {exp.badge}
-                            </span>
-                          )}
-                          <span className="text-sm font-semibold text-neutral-500">
-                            {exp.period}
-                          </span>
-                        </div>
-                        <h3 className="text-xl font-extrabold tracking-tight text-neutral-950 md:text-2xl">
-                          {exp.role}
-                        </h3>
-                        <p className="mt-0.5 text-base font-bold text-[#ff4d00]">
-                          {exp.company}
-                        </p>
-                      </div>
-
-                      <div className="md:text-right">
-                        <span className="block text-sm font-bold text-neutral-950">
-                          {exp.city}
-                        </span>
-                        <span className="mt-0.5 block text-xs text-neutral-500">
-                          {exp.area}
-                        </span>
-                      </div>
-                    </div>
-
-                    {exp.highlights && exp.highlights.length > 0 && (
-                      <ul className="mt-5 space-y-2 border-t border-neutral-200 pt-5 text-sm leading-relaxed text-neutral-600">
-                        {exp.highlights.map((bullet) => (
-                          <li key={bullet} className="flex items-start gap-2.5">
-                            <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#ff4d00]" aria-hidden="true" />
-                            <span>{bullet}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-
-                    {exp.note && (
-                      <p className="mt-5 border-t border-neutral-200 pt-5 text-sm leading-relaxed text-neutral-500">
-                        {exp.note}
-                      </p>
-                    )}
-                  </div>
-                );
-
-                return (
-                  <motion.article
-                    key={`${exp.company}-${exp.period}`}
-                    initial={{ opacity: 0, y: 22 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: 0.2 }}
-                    transition={{ duration: 0.6, delay: idx * 0.05, ease: KINETIC_EASE }}
-                    className="grid grid-cols-[24px_1fr] gap-4 md:gap-6"
-                  >
-                    <div className="relative flex justify-center" aria-hidden="true">
-                      {idx < EXPERIENCES.length - 1 && (
-                        <span className="absolute bottom-[-24px] top-7 w-[2px] bg-gradient-to-b from-[#ff4d00] via-neutral-300 to-neutral-200" />
-                      )}
-                      <span
-                        className={`relative z-10 mt-6 h-3.5 w-3.5 rounded-full ${
-                          exp.current
-                            ? 'live-dot-pulse bg-[#ff4d00]'
-                            : 'border-2 border-[#ff4d00] bg-white'
-                        }`}
-                      />
-                    </div>
-
-                    {exp.current ? (
-                      <BorderBeamCard className="shadow-lg shadow-black/5">
-                        {CardInner}
-                      </BorderBeamCard>
-                    ) : (
-                      <div className="rounded-2xl border border-neutral-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-neutral-400">
-                        {CardInner}
-                      </div>
-                    )}
-                  </motion.article>
-                );
-              })}
-            </div>
-
-            {/* Education Strip */}
-            <motion.div
-              initial={{ opacity: 0, y: 18 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.25 }}
-              transition={{ duration: 0.55, ease: KINETIC_EASE }}
-              className="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-neutral-200 bg-white px-6 py-5 md:px-8"
-            >
-              <div className="flex items-center gap-4">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#ff4d00]/10 text-[#ff4d00]">
-                  <GraduationCap className="h-5 w-5" aria-hidden="true" />
-                </span>
-                <div>
-                  <span className="text-[11px] font-extrabold uppercase tracking-wider text-neutral-400">
-                    Education
-                  </span>
-                  <h3 className="text-base font-bold text-neutral-950">{EDUCATION.degree}</h3>
-                  <p className="text-sm text-neutral-500">{EDUCATION.institution}</p>
-                </div>
-              </div>
-              <span className="rounded-full border border-neutral-200 bg-[#FAFAFA] px-4 py-1.5 text-xs font-bold tabular-nums text-neutral-700">
-                {EDUCATION.period}
-              </span>
-            </motion.div>
           </div>
         </section>
 
@@ -532,8 +409,111 @@ export default function App() {
           </div>
         </section>
 
-        {/* Featured Projects Section */}
-        <ProjectSection />
+        {/* Compact Editorial Studio Journey (portfolio feel — not a dense CV list) */}
+        <section id="experience" className="bg-[#FAFAFA] py-20 md:py-24">
+          <div className="mx-auto max-w-[1140px] px-5 md:px-6">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.25 }}
+              transition={{ duration: 0.65, ease: KINETIC_EASE }}
+            >
+              <p className="mb-2 text-xs font-extrabold uppercase tracking-[0.14em] text-[#ff4d00]">
+                Studio Journey
+              </p>
+              <h2 className="mb-3 text-3xl font-extrabold tracking-tight text-neutral-950 md:text-4xl">
+                Studios &amp; Collaborations
+              </h2>
+              <p className="max-w-2xl text-neutral-500">
+                Design practices and luxury studios where these projects came to life.
+              </p>
+            </motion.div>
+
+            <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {EXPERIENCES.map((exp, idx) => {
+                const Inner = (
+                  <div className="flex h-full flex-col justify-between p-6">
+                    <div>
+                      <div className="mb-3 flex flex-wrap items-center gap-2">
+                        {exp.current && (
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ff4d00]/10 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#ff4d00]">
+                            <span className="live-dot-pulse h-1.5 w-1.5 rounded-full bg-[#ff4d00]" aria-hidden="true" />
+                            Current
+                          </span>
+                        )}
+                        {exp.badge && (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-neutral-950 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
+                            <Award className="h-2.5 w-2.5 text-[#ff4d00]" aria-hidden="true" />
+                            {exp.badge}
+                          </span>
+                        )}
+                      </div>
+                      <h3 className="text-lg font-extrabold tracking-tight text-neutral-950">
+                        {exp.company}
+                      </h3>
+                      <p className="mt-0.5 text-sm font-semibold text-[#ff4d00]">
+                        {exp.role}
+                      </p>
+                      <p className="mt-3 text-xs leading-relaxed text-neutral-500">
+                        {exp.area}
+                      </p>
+                    </div>
+                    <div className="mt-5 border-t border-neutral-200 pt-3 text-xs">
+                      <span className="block font-bold text-neutral-900">{exp.city}</span>
+                      <span className="text-neutral-500">{exp.period}</span>
+                    </div>
+                  </div>
+                );
+
+                return (
+                  <motion.div
+                    key={`${exp.company}-${exp.period}`}
+                    initial={{ opacity: 0, y: 18 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.2 }}
+                    transition={{ duration: 0.5, delay: idx * 0.06, ease: KINETIC_EASE }}
+                    className="h-full"
+                  >
+                    {exp.current ? (
+                      <BorderBeamCard className="h-full shadow-lg shadow-black/5">
+                        {Inner}
+                      </BorderBeamCard>
+                    ) : (
+                      <div className="h-full rounded-2xl border border-neutral-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-neutral-400">
+                        {Inner}
+                      </div>
+                    )}
+                  </motion.div>
+                );
+              })}
+            </div>
+
+            {/* Compact Education Bar */}
+            <motion.div
+              initial={{ opacity: 0, y: 14 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.25 }}
+              transition={{ duration: 0.5, ease: KINETIC_EASE }}
+              className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-neutral-200 bg-white px-6 py-4"
+            >
+              <div className="flex items-center gap-3.5">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#ff4d00]/10 text-[#ff4d00]">
+                  <GraduationCap className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <div>
+                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-neutral-400">
+                    Education
+                  </span>
+                  <h3 className="text-sm font-bold text-neutral-950">{EDUCATION.degree}</h3>
+                  <p className="text-xs text-neutral-500">{EDUCATION.institution}</p>
+                </div>
+              </div>
+              <span className="rounded-full border border-neutral-200 bg-[#FAFAFA] px-3.5 py-1 text-xs font-bold tabular-nums text-neutral-700">
+                {EDUCATION.period}
+              </span>
+            </motion.div>
+          </div>
+        </section>
 
         {/* Certifications & Skills */}
         <section id="certifications" className="bg-white py-20 md:py-24">
@@ -634,8 +614,28 @@ export default function App() {
         </section>
 
         {/* Contact Section */}
-        <ContactSection />
+        <ContactSection
+          preselectedSubject={preselectedSubject}
+          onClearPreselect={() => setPreselectedSubject('')}
+        />
       </main>
+
+      {/* Floating Open-for-Projects Pill */}
+      <AnimatePresence>
+        {showFloatPill && !showIntro && activeSection !== '#contact' && (
+          <motion.a
+            href="#contact"
+            initial={{ opacity: 0, y: 20, scale: 0.92 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 16, scale: 0.92 }}
+            transition={{ duration: 0.28, ease: KINETIC_EASE }}
+            className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 rounded-full border border-neutral-800 bg-[#0a0a0a]/95 px-4 py-2.5 text-xs font-bold text-white shadow-xl backdrop-blur-md transition hover:-translate-y-0.5 hover:border-[#ff4d00]"
+          >
+            <span className="h-2 w-2 rounded-full bg-[#ff4d00] live-dot-pulse" aria-hidden="true" />
+            <span>Open for Projects</span>
+          </motion.a>
+        )}
+      </AnimatePresence>
 
       {/* Footer */}
       <footer className="bg-[#050505] pb-8 pt-16 text-neutral-400">
@@ -669,7 +669,12 @@ export default function App() {
               </p>
               <p className="mt-2 flex items-center gap-2 text-sm">
                 <Mail className="h-4 w-4 text-[#ff4d00]" aria-hidden="true" />
-                {CONTACT_INFO.email}
+                <a
+                  href={`mailto:${CONTACT_INFO.email}`}
+                  className="underline decoration-white/25 underline-offset-4 transition hover:text-white hover:decoration-[#ff4d00]"
+                >
+                  {CONTACT_INFO.email}
+                </a>
               </p>
             </div>
           </div>

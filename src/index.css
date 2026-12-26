@@ -89,6 +89,147 @@ body {
   animation: livePulse 2s ease-out infinite;
 }
 
+/* SpinKit Wander Cubes loader (architectural rotating squares) */
+.sk-wander {
+  --sk-size: 32px;
+  --sk-color: #ff4d00;
+  width: var(--sk-size);
+  height: var(--sk-size);
+  position: relative;
+}
+
+.sk-wander-sm {
+  --sk-size: 18px;
+}
+
+.sk-wander-md {
+  --sk-size: 32px;
+}
+
+.sk-wander-cube {
+  background-color: var(--sk-color);
+  width: 26%;
+  height: 26%;
+  position: absolute;
+  top: 0;
+  left: 0;
+  animation: skWanderMove 2s ease-in-out -2s infinite both;
+  will-change: transform;
+}
+
+.sk-wander-cube:nth-child(2) {
+  animation-delay: -0.66s;
+}
+
+.sk-wander-cube:nth-child(3) {
+  animation-delay: -1.33s;
+}
+
+.sk-wander-sm .sk-wander-cube {
+  animation-name: skWanderMoveSm;
+}
+
+.sk-wander-light .sk-wander-cube {
+  background-color: #ffffff;
+}
+
+@keyframes skWanderMove {
+  0% { transform: rotate(-90deg); }
+  25% { transform: translateX(23px) rotate(-90deg) scale(0.75); }
+  50% { transform: translateX(23px) translateY(23px) rotate(-179deg); }
+  50.1% { transform: translateX(23px) translateY(23px) rotate(-180deg); }
+  75% { transform: translateX(0px) translateY(23px) rotate(-270deg) scale(0.75); }
+  100% { transform: rotate(-360deg); }
+}
+
+@keyframes skWanderMoveSm {
+  0% { transform: rotate(-90deg); }
+  25% { transform: translateX(13px) rotate(-90deg) scale(0.75); }
+  50% { transform: translateX(13px) translateY(13px) rotate(-179deg); }
+  50.1% { transform: translateX(13px) translateY(13px) rotate(-180deg); }
+  75% { transform: translateX(0px) translateY(13px) rotate(-270deg) scale(0.75); }
+  100% { transform: rotate(-360deg); }
+}
+
+/* Realistic side-profile Santa stride, subtle breath & sleek snow track */
+@keyframes santaStrideA {
+  0%, 100% { transform: rotate(-22deg) translateY(0px); }
+  50% { transform: rotate(22deg) translateY(-1px); }
+}
+
+@keyframes santaStrideB {
+  0%, 100% { transform: rotate(22deg) translateY(-1px); }
+  50% { transform: rotate(-22deg) translateY(0px); }
+}
+
+@keyframes santaTorsoRun {
+  0%, 100% { transform: rotate(3.5deg) translateY(0px); }
+  50% { transform: rotate(5deg) translateY(-1.6px); }
+}
+
+@keyframes santaSackBounce {
+  0%, 100% { transform: rotate(-18deg) translateY(0px); }
+  50% { transform: rotate(-13deg) translateY(-2.2px); }
+}
+
+@keyframes santaBreathPuff {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.5); }
+  35% { opacity: 0.7; }
+  100% { opacity: 0; transform: translate(12px, -6px) scale(1.7); }
+}
+
+@keyframes dropSettle {
+  0% {
+    transform: translate(-50%, -14px) scale(0.82);
+    opacity: 0;
+  }
+  55% {
+    transform: translate(-50%, 1px) scale(1.04);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, 0px) scale(1);
+    opacity: 1;
+  }
+}
+
+.santa-leg-swing-back {
+  transform-origin: 44% 72%;
+  animation: santaStrideA 0.34s ease-in-out infinite;
+}
+
+.santa-leg-swing-front {
+  transform-origin: 64% 72%;
+  animation: santaStrideB 0.34s ease-in-out infinite;
+}
+
+.santa-torso-run {
+  transform-origin: 50% 72%;
+  animation: santaTorsoRun 0.34s ease-in-out infinite;
+}
+
+.santa-sack-run {
+  animation: santaSackBounce 0.34s ease-in-out infinite;
+}
+
+.santa-breath {
+  animation: santaBreathPuff 1.6s ease-out infinite;
+}
+
+.santa-drop {
+  animation: dropSettle 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.snow-track-bar {
+  background: linear-gradient(
+    180deg,
+    rgba(214, 224, 236, 0) 0%,
+    rgba(214, 224, 236, 0.52) 45%,
+    rgba(222, 230, 240, 0.9) 80%,
+    #cfdbe8 100%
+  );
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -96,7 +237,14 @@ body {
   .ticker-animate,
   .border-beam-ring,
   .live-dot-pulse,
-  .skeleton-shimmer {
+  .skeleton-shimmer,
+  .sk-wander-cube,
+  .santa-leg-swing-back,
+  .santa-leg-swing-front,
+  .santa-torso-run,
+  .santa-sack-run,
+  .santa-breath,
+  .santa-drop {
     animation: none !important;
   }
 }

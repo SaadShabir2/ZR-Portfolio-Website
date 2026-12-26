@@ -1,20 +1,38 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { CheckCircle2, Mail, MapPin, Phone } from 'lucide-react';
 import { CONTACT_INFO } from '../data/portfolio';
-import { KINETIC_EASE } from './UiPrimitives';
+import { KINETIC_EASE, WanderLoader } from './UiPrimitives';
 
 const INITIAL_FORM = {
   name: '',
   email: '',
   subject: 'Luxury Residential Interior',
+  customSubject: '',
   message: '',
 };
 
-export default function ContactSection() {
+export default function ContactSection({ preselectedSubject, onClearPreselect }) {
   const [form, setForm] = useState(INITIAL_FORM);
   const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(null);
+  const submitTimerRef = useRef(null);
+
+  useEffect(() => {
+    if (preselectedSubject) {
+      setSubmitted(null);
+      setError('');
+      setForm((prev) => ({ ...prev, subject: preselectedSubject }));
+      onClearPreselect?.();
+    }
+  }, [preselectedSubject, onClearPreselect]);
+
+  useEffect(() => {
+    return () => {
+      if (submitTimerRef.current) window.clearTimeout(submitTimerRef.current);
+    };
+  }, []);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -28,9 +46,16 @@ export default function ContactSection() {
     const name = form.name.trim();
     const email = form.email.trim();
     const message = form.message.trim();
+    const customSubject = form.customSubject.trim();
+    const isOther = form.subject === 'Other';
 
     if (!name || !email || !message) {
       setError('Please fill in your name, email address, and project message.');
+      return;
+    }
+
+    if (isOther && !customSubject) {
+      setError('Please enter your custom project type.');
       return;
     }
 
@@ -40,13 +65,32 @@ export default function ContactSection() {
       return;
     }
 
-    // Optimistic UI confirmation
-    setSubmitted({ name, email, subject: form.subject, message });
+    const displaySubject = isOther ? customSubject : form.subject;
+
+    // Brief SpinKit Wander transition before optimistic UI confirmation
+    setSubmitting(true);
+    submitTimerRef.current = window.setTimeout(() => {
+      setSubmitting(false);
+      setSubmitted({
+        name,
+        email,
+        subject: form.subject,
+        customSubject,
+        displaySubject,
+        message,
+      });
+    }, 450);
   };
 
   const handleEdit = () => {
     if (submitted) {
-      setForm(submitted);
+      setForm({
+        name: submitted.name,
+        email: submitted.email,
+        subject: submitted.subject,
+        customSubject: submitted.customSubject || '',
+        message: submitted.message,
+      });
     }
     setSubmitted(null);
   };
@@ -101,7 +145,12 @@ export default function ContactSection() {
                 </div>
                 <div>
                   <strong className="block text-sm font-semibold text-white">Email</strong>
-                  <p className="text-sm text-neutral-400">{CONTACT_INFO.email}</p>
+                  <a
+                    href={`mailto:${CONTACT_INFO.email}`}
+                    className="text-sm text-neutral-300 underline decoration-[#ff4d00]/50 underline-offset-4 transition hover:text-[#ff4d00]"
+                  >
+                    {CONTACT_INFO.email}
+                  </a>
                 </div>
               </div>
 
@@ -181,8 +230,40 @@ export default function ContactSection() {
                       <option value="Commercial / Workspace Interior">Commercial / Workspace Interior</option>
                       <option value="3D Rendering & Architectural Visualization">3D Rendering &amp; Architectural Visualization</option>
                       <option value="Design Consultation">Design Consultation</option>
+                      <option value="Other">Other</option>
                     </select>
                   </div>
+
+                  <AnimatePresence initial={false}>
+                    {form.subject === 'Other' && (
+                      <motion.div
+                        key="custom-subject-wrap"
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: 'auto' }}
+                        exit={{ opacity: 0, height: 0 }}
+                        transition={{ duration: 0.25, ease: KINETIC_EASE }}
+                        className="overflow-hidden"
+                      >
+                        <label
+                          htmlFor="customSubject"
+                          className="mb-1.5 block text-xs font-semibold text-slate-300"
+                        >
+                          Specify Project Type *
+                        </label>
+                        <input
+                          id="customSubject"
+                          name="customSubject"
+                          type="text"
+                          value={form.customSubject}
+                          onChange={handleChange}
+                          placeholder="e.g., Boutique Hotel, Café, Salon..."
+                          maxLength={100}
+                          required
+                          className="w-full rounded-lg border border-neutral-800 bg-[#0a0a0a] px-3.5 py-2.5 text-sm text-white placeholder-neutral-500 transition focus:border-[#ff4d00] focus:outline-none"
+                        />
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
 
                   <div>
                     <label htmlFor="message" className="mb-1.5 block text-xs font-semibold text-slate-300">
@@ -212,9 +293,17 @@ export default function ContactSection() {
 
                   <button
                     type="submit"
-                    className="w-full rounded-lg bg-[#ff4d00] py-3 text-sm font-bold text-white transition hover:-translate-y-0.5 hover:bg-[#e04300] cursor-pointer"
+                    disabled={submitting}
+                    className="flex w-full items-center justify-center gap-2.5 rounded-lg bg-[#ff4d00] py-3 text-sm font-bold text-white transition hover:-translate-y-0.5 hover:bg-[#e04300] disabled:opacity-90 disabled:hover:translate-y-0 cursor-pointer disabled:cursor-wait"
                   >
-                    Send Message
+                    {submitting ? (
+                      <>
+                        <WanderLoader size="sm" light label="Sending inquiry" />
+                        <span>Queuing Inquiry...</span>
+                      </>
+                    ) : (
+                      'Send Message'
+                    )}
                   </button>
                 </motion.form>
               ) : (
@@ -233,13 +322,20 @@ export default function ContactSection() {
                   </div>
                   <h3 className="text-xl font-bold text-white">Thank you, {submitted.name}!</h3>
                   <p className="mt-1.5 text-sm text-slate-300">
-                    Your inquiry for <strong className="text-white">{submitted.subject}</strong> has been captured with instant preview below.
+                    Your inquiry for <strong className="text-white">{submitted.displaySubject}</strong> has been captured with instant preview below.
                   </p>
                   <blockquote className="my-4 whitespace-pre-wrap break-words rounded-r-lg border-l-[3px] border-[#ff4d00] bg-[#0a0a0a] px-4 py-3 text-sm text-neutral-200">
                     {submitted.message}
                   </blockquote>
                   <p className="mb-5 text-xs text-neutral-400">
-                    Note: This portfolio currently previews submissions client-side. For direct delivery, email {CONTACT_INFO.email}.
+                    Note: This portfolio currently previews submissions client-side. For direct delivery, email{' '}
+                    <a
+                      href={`mailto:${CONTACT_INFO.email}`}
+                      className="text-[#ff4d00] underline underline-offset-2 hover:text-orange-300"
+                    >
+                      {CONTACT_INFO.email}
+                    </a>
+                    .
                   </p>
                   <div className="flex flex-wrap gap-3">
                     <button
