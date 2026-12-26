@@ -1,0 +1,683 @@
+import { useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import {
+  Award,
+  Box,
+  Building2,
+  ClipboardList,
+  GraduationCap,
+  Home,
+  LayoutGrid,
+  Mail,
+  MapPin,
+  Menu,
+  Sparkles,
+  X,
+} from 'lucide-react';
+import {
+  CERTIFICATIONS,
+  CONTACT_INFO,
+  EDUCATION,
+  EXPERIENCES,
+  FEATURED_AWARD,
+  NAV_LINKS,
+  PHILOSOPHY_ITEMS,
+  SERVICES,
+  SKILL_GROUPS,
+  STATS,
+  TICKER_ITEMS,
+} from './data/portfolio';
+import ThreeIntro from './components/ThreeIntro';
+import ProjectSection from './components/ProjectSection';
+import ContactSection from './components/ContactSection';
+import {
+  BorderBeamCard,
+  KINETIC_EASE,
+  ScrollProgress,
+  SpotlightCard,
+  StatRingCard,
+  TickerBanner,
+} from './components/UiPrimitives';
+
+const SERVICE_ICONS = {
+  Home,
+  Building2,
+  Box,
+  LayoutGrid,
+  Sparkles,
+  ClipboardList,
+};
+
+function shouldShowIntro() {
+  try {
+    return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  } catch {
+    return true;
+  }
+}
+
+export default function App() {
+  const [showIntro, setShowIntro] = useState(shouldShowIntro);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState('');
+
+  useEffect(() => {
+    if (showIntro) {
+      document.body.classList.add('overflow-hidden');
+    } else {
+      document.body.classList.remove('overflow-hidden');
+    }
+    return () => document.body.classList.remove('overflow-hidden');
+  }, [showIntro]);
+
+  useEffect(() => {
+    const ids = ['about', 'experience', 'services', 'projects', 'certifications', 'contact'];
+    const sections = ids.map((id) => document.getElementById(id)).filter(Boolean);
+    if (!('IntersectionObserver' in window) || sections.length === 0) return undefined;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            setActiveSection(`#${entry.target.id}`);
+          }
+        });
+      },
+      { rootMargin: '-35% 0px -50% 0px' }
+    );
+
+    sections.forEach((sec) => observer.observe(sec));
+    return () => observer.disconnect();
+  }, []);
+
+  const handleNavClick = () => {
+    setMenuOpen(false);
+  };
+
+  return (
+    <div id="top" className="min-h-screen bg-[#FAFAFA] text-neutral-950">
+      <AnimatePresence>
+        {showIntro && <ThreeIntro onComplete={() => setShowIntro(false)} />}
+      </AnimatePresence>
+
+      {/* Sticky Header */}
+      <header className="sticky top-0 z-50 border-b border-neutral-200 bg-white/95 backdrop-blur-md">
+        <nav
+          aria-label="Primary navigation"
+          className="mx-auto flex max-w-[1140px] items-center justify-between px-5 py-3.5 md:px-6"
+        >
+          <a href="#top" className="whitespace-nowrap text-xl font-extrabold tracking-tight text-slate-900">
+            Zainab Rafiqi
+          </a>
+
+          {/* Desktop Nav */}
+          <ul className="hidden items-center gap-6 md:flex">
+            {NAV_LINKS.map((link) => {
+              const isActive = activeSection === link.href;
+              return (
+                <li key={link.href}>
+                  <a
+                    href={link.href}
+                    className={`relative text-sm font-semibold transition-colors ${
+                      isActive ? 'text-slate-900' : 'text-slate-500 hover:text-slate-900'
+                    }`}
+                  >
+                    {link.label}
+                    {isActive && (
+                      <motion.span
+                        layoutId="navUnderline"
+                        transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                        className="absolute inset-x-0 -bottom-1.5 h-[2px] rounded-full bg-[#ff4d00]"
+                      />
+                    )}
+                  </a>
+                </li>
+              );
+            })}
+            <li>
+              <a
+                href="#contact"
+                className={`rounded-lg px-4 py-2 text-sm font-semibold text-white transition-all ${
+                  activeSection === '#contact'
+                    ? 'bg-[#ff4d00] shadow-lg shadow-[#ff4d00]/30'
+                    : 'bg-neutral-950 hover:-translate-y-0.5 hover:bg-neutral-800'
+                }`}
+              >
+                Get in Touch
+              </a>
+            </li>
+          </ul>
+
+          {/* Mobile Menu Button */}
+          <button
+            type="button"
+            aria-label="Toggle navigation menu"
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen((prev) => !prev)}
+            className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 text-slate-900 md:hidden cursor-pointer"
+          >
+            {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </nav>
+
+        {/* Mobile Drawer */}
+        <AnimatePresence>
+          {menuOpen && (
+            <motion.ul
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.25, ease: KINETIC_EASE }}
+              className="overflow-hidden border-t border-slate-200 bg-white px-5 md:hidden"
+            >
+              <div className="flex flex-col gap-1 py-3">
+                {NAV_LINKS.map((link) => (
+                  <li key={link.href}>
+                    <a
+                      href={link.href}
+                      onClick={handleNavClick}
+                      className="block rounded-lg px-2 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 hover:text-slate-900"
+                    >
+                      {link.label}
+                    </a>
+                  </li>
+                ))}
+                <li className="pt-2">
+                  <a
+                    href="#contact"
+                    onClick={handleNavClick}
+                    className="block rounded-lg bg-slate-900 py-2.5 text-center text-sm font-semibold text-white"
+                  >
+                    Get in Touch
+                  </a>
+                </li>
+              </div>
+            </motion.ul>
+          )}
+        </AnimatePresence>
+
+        <ScrollProgress />
+      </header>
+
+      <main>
+        {/* Hero Section */}
+        <section className="relative overflow-hidden bg-[#FAFAFA] px-5 pb-20 pt-24 text-center md:pt-28">
+          <div className="mx-auto max-w-3xl">
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.65, ease: KINETIC_EASE }}
+              className="mb-6 inline-flex items-center gap-2 rounded-full border border-neutral-200 bg-white px-4 py-1.5 text-xs font-bold text-neutral-900 shadow-sm"
+            >
+              <span className="h-2 w-2 rounded-full bg-[#ff4d00] live-dot-pulse" aria-hidden="true" />
+              Senior Interior Designer &bull; Performance Champion
+            </motion.div>
+
+            <motion.h1
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: 0.08, ease: KINETIC_EASE }}
+              className="mb-3 text-4xl font-extrabold leading-[1.08] tracking-tight text-neutral-950 sm:text-5xl md:text-6xl"
+            >
+              Zainab Rafiqi
+            </motion.h1>
+
+            <motion.h2
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: 0.16, ease: KINETIC_EASE }}
+              className="mb-2.5 text-lg font-semibold text-neutral-500 md:text-xl"
+            >
+              Senior Interior Designer &bull; Spacewood, Mohali
+            </motion.h2>
+
+            <motion.p
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: 0.22, ease: KINETIC_EASE }}
+              className="mb-9 text-base text-neutral-500 md:text-lg"
+            >
+              Spaces shaped with precision, warmth, and intent &mdash; designed in India for clients worldwide.
+            </motion.p>
+
+            <motion.div
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: 0.28, ease: KINETIC_EASE }}
+              className="flex flex-col justify-center gap-3 sm:flex-row sm:gap-4"
+            >
+              <a
+                href="#projects"
+                className="rounded-lg bg-neutral-950 px-7 py-3 text-sm font-semibold text-white transition hover:-translate-y-0.5 hover:bg-neutral-800"
+              >
+                View My Work
+              </a>
+              <a
+                href="#contact"
+                className="rounded-lg border border-neutral-300 bg-white px-7 py-3 text-sm font-semibold text-neutral-950 transition hover:-translate-y-0.5 hover:border-neutral-950"
+              >
+                Get In Touch
+              </a>
+            </motion.div>
+
+            <motion.p
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.7, delay: 0.36 }}
+              className="mt-7 text-xs font-semibold tracking-wide text-neutral-500"
+            >
+              {CONTACT_INFO.location} &bull; {CONTACT_INFO.locationSub}
+            </motion.p>
+          </div>
+        </section>
+
+        {/* Philosophy & Stats Section */}
+        <section id="about" className="bg-[#0a0a0a] py-20 text-white md:py-24">
+          <div className="mx-auto max-w-[1140px] px-5 md:px-6">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.25 }}
+              transition={{ duration: 0.65, ease: KINETIC_EASE }}
+            >
+              <p className="mb-2 text-xs font-extrabold uppercase tracking-[0.14em] text-[#ff4d00]">
+                My Approach
+              </p>
+              <h2 className="mb-3 text-3xl font-extrabold tracking-tight text-white md:text-4xl">
+                Design Philosophy
+              </h2>
+              <p className="max-w-2xl text-neutral-400">
+                Function gives a room its backbone. Taste gives it soul. Every project is built to look timeless on day one and feel effortless years later.
+              </p>
+            </motion.div>
+
+            <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-3">
+              {PHILOSOPHY_ITEMS.map((item, idx) => (
+                <motion.div
+                  key={item.num}
+                  initial={{ opacity: 0, y: 22 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.25 }}
+                  transition={{ duration: 0.6, delay: idx * 0.08, ease: KINETIC_EASE }}
+                >
+                  <SpotlightCard className="h-full rounded-2xl border border-neutral-800 bg-[#141414] p-8 transition-transform duration-300 hover:-translate-y-1 hover:border-[#ff4d00]/60">
+                    <span className="mb-4 block text-2xl font-extrabold text-[#ff4d00]">
+                      {item.num}
+                    </span>
+                    <h3 className="mb-3 text-lg font-bold text-white">{item.title}</h3>
+                    <p className="text-sm leading-relaxed text-neutral-400">{item.description}</p>
+                  </SpotlightCard>
+                </motion.div>
+              ))}
+            </div>
+
+            <div className="mt-14 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {STATS.map((stat) => (
+                <StatRingCard key={stat.label} {...stat} />
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Experience Section */}
+        <section id="experience" className="bg-[#FAFAFA] py-20 md:py-24">
+          <div className="mx-auto max-w-[1140px] px-5 md:px-6">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.25 }}
+              transition={{ duration: 0.65, ease: KINETIC_EASE }}
+            >
+              <p className="mb-2 text-xs font-extrabold uppercase tracking-[0.14em] text-[#ff4d00]">
+                Career
+              </p>
+              <h2 className="mb-3 text-3xl font-extrabold tracking-tight text-neutral-950 md:text-4xl">
+                Experience
+              </h2>
+              <p className="max-w-2xl text-neutral-500">
+                From boutique internships in Delhi and Srinagar to leading residential delivery in Chandigarh and Mohali.
+              </p>
+            </motion.div>
+
+            <div className="mt-12 space-y-6">
+              {EXPERIENCES.map((exp, idx) => {
+                const CardInner = (
+                  <div className="p-6 md:p-9">
+                    <div className="flex flex-wrap items-start justify-between gap-4">
+                      <div>
+                        <div className="mb-3 flex flex-wrap items-center gap-2.5">
+                          {exp.current && (
+                            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ff4d00]/10 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-[#ff4d00]">
+                              <span className="live-dot-pulse h-1.5 w-1.5 rounded-full bg-[#ff4d00]" aria-hidden="true" />
+                              Current
+                            </span>
+                          )}
+                          {exp.badge && (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-neutral-950 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white">
+                              <Award className="h-3 w-3 text-[#ff4d00]" aria-hidden="true" />
+                              {exp.badge}
+                            </span>
+                          )}
+                          <span className="text-sm font-semibold text-neutral-500">
+                            {exp.period}
+                          </span>
+                        </div>
+                        <h3 className="text-xl font-extrabold tracking-tight text-neutral-950 md:text-2xl">
+                          {exp.role}
+                        </h3>
+                        <p className="mt-0.5 text-base font-bold text-[#ff4d00]">
+                          {exp.company}
+                        </p>
+                      </div>
+
+                      <div className="md:text-right">
+                        <span className="block text-sm font-bold text-neutral-950">
+                          {exp.city}
+                        </span>
+                        <span className="mt-0.5 block text-xs text-neutral-500">
+                          {exp.area}
+                        </span>
+                      </div>
+                    </div>
+
+                    {exp.highlights && exp.highlights.length > 0 && (
+                      <ul className="mt-5 space-y-2 border-t border-neutral-200 pt-5 text-sm leading-relaxed text-neutral-600">
+                        {exp.highlights.map((bullet) => (
+                          <li key={bullet} className="flex items-start gap-2.5">
+                            <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#ff4d00]" aria-hidden="true" />
+                            <span>{bullet}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+
+                    {exp.note && (
+                      <p className="mt-5 border-t border-neutral-200 pt-5 text-sm leading-relaxed text-neutral-500">
+                        {exp.note}
+                      </p>
+                    )}
+                  </div>
+                );
+
+                return (
+                  <motion.article
+                    key={`${exp.company}-${exp.period}`}
+                    initial={{ opacity: 0, y: 22 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.2 }}
+                    transition={{ duration: 0.6, delay: idx * 0.05, ease: KINETIC_EASE }}
+                    className="grid grid-cols-[24px_1fr] gap-4 md:gap-6"
+                  >
+                    <div className="relative flex justify-center" aria-hidden="true">
+                      {idx < EXPERIENCES.length - 1 && (
+                        <span className="absolute bottom-[-24px] top-7 w-[2px] bg-gradient-to-b from-[#ff4d00] via-neutral-300 to-neutral-200" />
+                      )}
+                      <span
+                        className={`relative z-10 mt-6 h-3.5 w-3.5 rounded-full ${
+                          exp.current
+                            ? 'live-dot-pulse bg-[#ff4d00]'
+                            : 'border-2 border-[#ff4d00] bg-white'
+                        }`}
+                      />
+                    </div>
+
+                    {exp.current ? (
+                      <BorderBeamCard className="shadow-lg shadow-black/5">
+                        {CardInner}
+                      </BorderBeamCard>
+                    ) : (
+                      <div className="rounded-2xl border border-neutral-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-neutral-400">
+                        {CardInner}
+                      </div>
+                    )}
+                  </motion.article>
+                );
+              })}
+            </div>
+
+            {/* Education Strip */}
+            <motion.div
+              initial={{ opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.25 }}
+              transition={{ duration: 0.55, ease: KINETIC_EASE }}
+              className="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-neutral-200 bg-white px-6 py-5 md:px-8"
+            >
+              <div className="flex items-center gap-4">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#ff4d00]/10 text-[#ff4d00]">
+                  <GraduationCap className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <div>
+                  <span className="text-[11px] font-extrabold uppercase tracking-wider text-neutral-400">
+                    Education
+                  </span>
+                  <h3 className="text-base font-bold text-neutral-950">{EDUCATION.degree}</h3>
+                  <p className="text-sm text-neutral-500">{EDUCATION.institution}</p>
+                </div>
+              </div>
+              <span className="rounded-full border border-neutral-200 bg-[#FAFAFA] px-4 py-1.5 text-xs font-bold tabular-nums text-neutral-700">
+                {EDUCATION.period}
+              </span>
+            </motion.div>
+          </div>
+        </section>
+
+        {/* Seamless Ticker */}
+        <TickerBanner items={TICKER_ITEMS} />
+
+        {/* Services Section */}
+        <section id="services" className="bg-white py-20 md:py-24">
+          <div className="mx-auto max-w-[1140px] px-5 md:px-6">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.25 }}
+              transition={{ duration: 0.65, ease: KINETIC_EASE }}
+            >
+              <p className="mb-2 text-xs font-extrabold uppercase tracking-[0.14em] text-[#ff4d00]">
+                My Expertise
+              </p>
+              <h2 className="mb-3 text-3xl font-extrabold tracking-tight text-neutral-950 md:text-4xl">
+                What I Do
+              </h2>
+              <p className="max-w-2xl text-neutral-500">
+                Comprehensive design solutions tailored to luxury residential and high-end commercial spaces worldwide.
+              </p>
+            </motion.div>
+
+            <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {SERVICES.map((service, idx) => {
+                const Icon = SERVICE_ICONS[service.icon] || Home;
+                return (
+                  <motion.div
+                    key={service.num}
+                    initial={{ opacity: 0, y: 22 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.2 }}
+                    transition={{ duration: 0.55, delay: (idx % 3) * 0.07, ease: KINETIC_EASE }}
+                  >
+                    <SpotlightCard
+                      className="h-full rounded-2xl border border-neutral-200 bg-white p-8 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-black/5"
+                      spotlightColor="rgba(255, 77, 0, 0.08)"
+                    >
+                      <div className="mb-5 flex items-center justify-between">
+                        <span className="text-lg font-extrabold text-neutral-400">
+                          {service.num}
+                        </span>
+                        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#ff4d00]/10 text-[#ff4d00]">
+                          <Icon className="h-5 w-5" aria-hidden="true" />
+                        </span>
+                      </div>
+                      <h3 className="mb-2.5 text-lg font-bold text-neutral-950">
+                        {service.title}
+                      </h3>
+                      <p className="mb-6 text-sm leading-relaxed text-neutral-500">
+                        {service.description}
+                      </p>
+                      <div className="flex flex-wrap gap-2">
+                        {service.tags.map((tag) => (
+                          <span
+                            key={tag}
+                            className="rounded-md bg-neutral-100 px-2.5 py-1 text-xs font-semibold text-neutral-600"
+                          >
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
+                    </SpotlightCard>
+                  </motion.div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* Featured Projects Section */}
+        <ProjectSection />
+
+        {/* Certifications & Skills */}
+        <section id="certifications" className="bg-white py-20 md:py-24">
+          <div className="mx-auto max-w-[1140px] px-5 md:px-6">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.25 }}
+              transition={{ duration: 0.65, ease: KINETIC_EASE }}
+            >
+              <p className="mb-2 text-xs font-extrabold uppercase tracking-[0.14em] text-[#ff4d00]">
+                Credentials
+              </p>
+              <h2 className="mb-3 text-3xl font-extrabold tracking-tight text-neutral-950 md:text-4xl">
+                Certifications &amp; Expertise
+              </h2>
+              <p className="max-w-2xl text-neutral-500">
+                Senior-level qualifications and specialized software proficiencies.
+              </p>
+            </motion.div>
+
+            {/* Featured Award: Livspace NXT Performance Champion */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.25 }}
+              transition={{ duration: 0.65, ease: KINETIC_EASE }}
+              className="mt-12 rounded-2xl border border-neutral-800 bg-[#0a0a0a] p-7 text-white md:p-9"
+            >
+              <div className="flex flex-wrap items-start justify-between gap-4">
+                <div>
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ff4d00]/15 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#ff4d00]">
+                    <Award className="h-3.5 w-3.5" aria-hidden="true" />
+                    {FEATURED_AWARD.kind}
+                  </span>
+                  <h3 className="mt-3 text-2xl font-extrabold tracking-tight text-white md:text-3xl">
+                    {FEATURED_AWARD.title}
+                  </h3>
+                  <p className="mt-1 text-sm font-bold text-[#ff4d00]">{FEATURED_AWARD.issuer}</p>
+                </div>
+              </div>
+              <p className="mt-4 max-w-3xl text-sm leading-relaxed text-neutral-300">
+                {FEATURED_AWARD.description}
+              </p>
+              <p className="mt-4 border-t border-neutral-800 pt-4 text-xs font-medium text-neutral-400">
+                Presented by {FEATURED_AWARD.signatories}
+              </p>
+            </motion.div>
+
+            <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-5">
+              {CERTIFICATIONS.map((cert, idx) => (
+                <motion.div
+                  key={cert.title}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.25 }}
+                  transition={{ duration: 0.5, delay: idx * 0.06, ease: KINETIC_EASE }}
+                  className="rounded-2xl border border-neutral-200 bg-white p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-black/5"
+                >
+                  <span className="inline-block rounded bg-[#ff4d00]/10 px-2 py-0.5 text-[10px] font-extrabold tracking-wider text-[#ff4d00]">
+                    {cert.tag}
+                  </span>
+                  <h3 className="mt-3 mb-1.5 text-base font-bold text-neutral-950">{cert.title}</h3>
+                  <p className="text-xs leading-relaxed text-neutral-500">{cert.description}</p>
+                </motion.div>
+              ))}
+            </div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.25 }}
+              transition={{ duration: 0.65, ease: KINETIC_EASE }}
+              className="mt-14 rounded-2xl border border-neutral-200 bg-[#FAFAFA] p-6 md:p-9"
+            >
+              <h3 className="mb-6 text-lg font-bold text-neutral-950">Technical Skills</h3>
+              <div className="space-y-5">
+                {SKILL_GROUPS.map((group) => (
+                  <div key={group.label} className="flex flex-col gap-2.5 md:flex-row md:items-start md:gap-8">
+                    <span className="text-sm font-bold text-neutral-950 md:w-44 md:shrink-0 md:pt-1.5">
+                      {group.label}
+                    </span>
+                    <div className="flex flex-wrap gap-2">
+                      {group.chips.map((chip) => (
+                        <span
+                          key={chip}
+                          className="rounded-md border border-neutral-200 bg-white px-3 py-1.5 text-sm font-medium text-neutral-700"
+                        >
+                          {chip}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </motion.div>
+          </div>
+        </section>
+
+        {/* Contact Section */}
+        <ContactSection />
+      </main>
+
+      {/* Footer */}
+      <footer className="bg-[#050505] pb-8 pt-16 text-neutral-400">
+        <div className="mx-auto max-w-[1140px] px-5 md:px-6">
+          <div className="mb-12 grid grid-cols-1 gap-10 md:grid-cols-3">
+            <div>
+              <a href="#top" className="text-xl font-extrabold tracking-tight text-white">
+                Zainab Rafiqi
+              </a>
+              <p className="mt-3 text-sm leading-relaxed text-neutral-400">
+                Designing timeless, functional, and immersive spaces that bring vision to reality.
+              </p>
+            </div>
+            <div>
+              <h4 className="mb-4 text-sm font-bold text-white">Quick Navigation</h4>
+              <ul className="space-y-2 text-sm">
+                {NAV_LINKS.map((link) => (
+                  <li key={link.href}>
+                    <a href={link.href} className="transition-colors hover:text-white">
+                      {link.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <h4 className="mb-4 text-sm font-bold text-white">Connect</h4>
+              <p className="flex items-center gap-2 text-sm">
+                <MapPin className="h-4 w-4 text-[#ff4d00]" aria-hidden="true" />
+                {CONTACT_INFO.location}
+              </p>
+              <p className="mt-2 flex items-center gap-2 text-sm">
+                <Mail className="h-4 w-4 text-[#ff4d00]" aria-hidden="true" />
+                {CONTACT_INFO.email}
+              </p>
+            </div>
+          </div>
+          <div className="border-t border-neutral-800 pt-6 text-center text-xs text-neutral-500">
+            &copy; 2026 Zainab Rafiqi. All rights reserved.
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}

@@ -1,0 +1,102 @@
+@import "tailwindcss";
+
+@theme {
+  --color-navy: #0a0a0a;
+  --color-navy-card: #141414;
+  --color-accent: #ff4d00;
+  --color-accent-hover: #e04300;
+  --color-gold: #ff4d00;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+}
+
+:root {
+  --ease-kinetic: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 80px;
+  overflow-x: clip;
+}
+
+body {
+  font-family: var(--font-sans);
+  overflow-x: clip;
+}
+
+/* Shimmer skeleton loader */
+@keyframes skeletonShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
+  background-size: 200% 100%;
+  animation: skeletonShimmer 1.4s ease-in-out infinite;
+}
+
+/* Seamless marquee ticker */
+@keyframes marqueeScroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.ticker-animate {
+  animation: marqueeScroll 28s linear infinite;
+}
+
+.ticker-animate:hover {
+  animation-play-state: paused;
+}
+
+/* Border beam glow animation (Aceternity / 21st.dev style) */
+@keyframes borderBeamSpin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.border-beam-ring {
+  animation: borderBeamSpin 8s linear infinite;
+}
+
+/* Live dot pulse */
+@keyframes livePulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(255, 77, 0, 0.65);
+  }
+  70% {
+    box-shadow: 0 0 0 8px rgba(255, 77, 0, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 77, 0, 0);
+  }
+}
+
+.live-dot-pulse {
+  animation: livePulse 2s ease-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .ticker-animate,
+  .border-beam-ring,
+  .live-dot-pulse,
+  .skeleton-shimmer {
+    animation: none !important;
+  }
+}
