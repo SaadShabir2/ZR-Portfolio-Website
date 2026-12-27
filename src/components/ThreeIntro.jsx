@@ -1,12 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import * as THREE from 'three';
+import MeshLettering from './MeshLettering';
 import { WanderLoader } from './UiPrimitives';
 
-const EASE = [0.16, 1, 0.3, 1];
+const EASE = [0.22, 1, 0.36, 1];
+const SILK_COLORS = ['#050505', '#1F1F22'];
 const Z_REST = 'ainab'.split('');
 const R_REST = 'afiqi'.split('');
 const INTRO_DURATION_MS = 4600;
+const LETTER_DURATION_S = 0.28;
+const LETTER_STEP_MS = 230;
+const WRITE_START_MS = 1380;
 
 export default function ThreeIntro({ onComplete }) {
   const containerRef = useRef(null);
@@ -55,7 +60,7 @@ export default function ThreeIntro({ onComplete }) {
     setLeaving(true);
     window.setTimeout(() => {
       onComplete?.();
-    }, 750);
+    }, 620);
   };
 
   useEffect(() => {
@@ -64,25 +69,26 @@ export default function ThreeIntro({ onComplete }) {
       timers.push(window.setTimeout(fn, ms));
     };
 
-    // 1. Hi there● rises, "I am an Interior Designer" & Z ● R wings arrive
-    schedule(() => setStage('wings'), 950);
+    // 1. Hi there● rises smoothly, "I am an Interior Designer" & Z ● R wings glide in together
+    schedule(() => {
+      measureZ();
+      setStage('wings');
+    }, 650);
 
-    // 2. Z and R start writing their remaining letters TOGETHER at the exact same pace
-    const writeStart = 1850;
-    const stepMs = 300;
+    // 2. Z and R glide & write remaining letters outward in 100% locked symmetry
     schedule(() => {
       measureZ();
       setStage('write');
-    }, writeStart);
+    }, WRITE_START_MS);
 
     Z_REST.forEach((_, idx) => {
       schedule(() => {
         setZCount(idx + 1);
         setRCount(idx + 1);
-      }, writeStart + 90 + idx * stepMs);
+      }, WRITE_START_MS + 40 + idx * LETTER_STEP_MS);
     });
 
-    // 3. Calm hold on complete name, then dissolve seamlessly into Hero
+    // 3. Clean hold on complete name (~1s), then dissolve seamlessly into Hero
     schedule(handleDismiss, INTRO_DURATION_MS);
 
     return () => {
@@ -229,7 +235,6 @@ export default function ThreeIntro({ onComplete }) {
   }, []);
 
   const wingsActive = stage === 'wings' || stage === 'write';
-  const rVibrating = false;
 
   // Exact pixel offset remaining to the right of the currently written letters in "Zainab"
   // So Z shifts LEFT by ONLY the exact width of each newly written letter!
@@ -243,8 +248,8 @@ export default function ThreeIntro({ onComplete }) {
       role="dialog"
       aria-label="Portfolio Introduction"
       initial={{ opacity: 1 }}
-      animate={{ opacity: leaving ? 0 : 1, scale: leaving ? 1.035 : 1 }}
-      transition={{ duration: 0.75, ease: EASE }}
+      animate={{ opacity: leaving ? 0 : 1, scale: leaving ? 1.03 : 1 }}
+      transition={{ duration: 0.62, ease: EASE }}
       className="fixed inset-0 z-[3000] flex items-center justify-center overflow-hidden bg-[#FAFAFA]"
     >
       {/* Subtle Three.js blueprint wireframe layer */}
@@ -267,13 +272,13 @@ export default function ThreeIntro({ onComplete }) {
         <div className="relative flex h-[260px] w-full flex-col items-center justify-center">
           {/* 1. "Hi there●" */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.88, y: -10 }}
+            initial={{ opacity: 0, scale: 0.92, y: -6 }}
             animate={{
               opacity: 1,
               scale: wingsActive ? 0.72 : 1,
               y: wingsActive ? -88 : -10,
             }}
-            transition={{ duration: 0.85, ease: EASE }}
+            transition={{ duration: 0.68, ease: EASE }}
             className="absolute flex items-baseline justify-center gap-2"
           >
             <span className="text-5xl font-extrabold leading-none tracking-tight text-neutral-950 sm:text-6xl">
@@ -284,176 +289,69 @@ export default function ThreeIntro({ onComplete }) {
                 className="absolute -inset-2 rounded-full border border-[#ff4d00]/80"
                 initial={{ scale: 0.35, opacity: 0.9 }}
                 animate={{ scale: 2.2, opacity: 0 }}
-                transition={{ duration: 1.6, repeat: Infinity, ease: EASE }}
+                transition={{ duration: 1.4, repeat: Infinity, ease: EASE }}
               />
               <motion.span
                 className="h-3.5 w-3.5 rounded-full bg-[#ff4d00] shadow-[0_0_20px_rgba(255,77,0,0.55)]"
                 initial={{ scale: 0 }}
                 animate={{ scale: 1 }}
-                transition={{ duration: 0.5, delay: 0.14, ease: EASE }}
+                transition={{ duration: 0.42, delay: 0.1, ease: EASE }}
               />
             </span>
           </motion.div>
 
           {/* 2. Subtitle directly below "Hi there●" */}
           <motion.p
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 16 }}
             animate={{
               opacity: wingsActive ? 1 : 0,
-              y: wingsActive ? -38 : 20,
+              y: wingsActive ? -38 : 16,
             }}
-            transition={{ duration: 0.8, delay: wingsActive ? 0.1 : 0, ease: EASE }}
+            transition={{ duration: 0.62, delay: wingsActive ? 0.08 : 0, ease: EASE }}
             className="absolute text-sm font-semibold tracking-wide text-neutral-500 sm:text-base"
           >
             I am an Interior Designer
           </motion.p>
 
-          {/* 3. Pinned-center Name Line */}
-          <div className="relative mt-20 flex h-24 w-full items-center justify-center sm:mt-24">
+          {/* 3. Pinned-center Silk Mesh Lettering Name Line */}
+          <div className="relative mt-20 flex h-28 w-full max-w-3xl flex-col items-center justify-center sm:mt-24">
             {/* Pinned center orange guiding dot */}
             <motion.span
               aria-hidden="true"
               initial={{ opacity: 0, scale: 0 }}
               animate={wingsActive ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0 }}
-              transition={{ duration: 0.6, delay: 0.25, ease: EASE }}
-              className="relative z-10 h-2.5 w-2.5 shrink-0 rounded-full bg-[#ff4d00] shadow-[0_0_16px_rgba(255,77,0,0.55)] sm:h-3 sm:w-3"
+              transition={{ duration: 0.48, delay: 0.16, ease: EASE }}
+              className="mb-2 h-2.5 w-2.5 shrink-0 rounded-full bg-[#ff4d00] shadow-[0_0_16px_rgba(255,77,0,0.55)] sm:h-3 sm:w-3"
             />
 
-            {/* LEFT WING: Z + ainab — whole group slides left EXACTLY one letter width per step */}
-            <div className="pointer-events-none absolute right-[calc(50%+16px)] flex items-baseline whitespace-nowrap sm:right-[calc(50%+24px)]">
-              <motion.span
-                initial={{ opacity: 0, x: -120, rotate: -10 }}
-                animate={
-                  wingsActive
-                    ? { opacity: 1, x: 0, rotate: 0 }
-                    : { opacity: 0, x: -120, rotate: -10 }
-                }
-                transition={{ duration: 0.9, ease: EASE }}
-                className="flex items-baseline"
-              >
-                <motion.span
-                  animate={{ x: remainingZShift }}
-                  transition={{ duration: 0.44, ease: EASE }}
-                  className="flex items-baseline will-change-transform"
-                >
-                  <span className="inline-block text-4xl font-extrabold leading-none tracking-tight text-neutral-950 sm:text-7xl">
-                    Z
-                  </span>
-                  <span className="inline-flex">
-                    {Z_REST.map((ch, idx) => {
-                      const shown = idx < zCount;
-                      return (
-                        <motion.span
-                          key={`z-${idx}`}
-                          ref={(el) => {
-                            zLetterRefs.current[idx] = el;
-                          }}
-                          initial={{
-                            opacity: 0,
-                            clipPath: 'inset(0% 100% 0% 0%)',
-                            y: 7,
-                            rotate: -4,
-                            scaleY: 0.85,
-                          }}
-                          animate={
-                            shown
-                              ? {
-                                  opacity: 1,
-                                  clipPath: 'inset(0% 0% 0% 0%)',
-                                  y: 0,
-                                  rotate: 0,
-                                  scaleY: 1,
-                                }
-                              : {
-                                  opacity: 0,
-                                  clipPath: 'inset(0% 100% 0% 0%)',
-                                  y: 7,
-                                  rotate: -4,
-                                  scaleY: 0.85,
-                                }
-                          }
-                          transition={{ duration: 0.44, ease: EASE }}
-                          className="inline-block origin-bottom-left text-4xl font-extrabold leading-none tracking-tight text-neutral-950 sm:text-7xl"
-                        >
-                          {ch}
-                        </motion.span>
-                      );
-                    })}
-                  </span>
-                </motion.span>
-              </motion.span>
-            </div>
-
-            {/* RIGHT WING: R vibrates while Zainab writes, then writes afiqi with pen-stroke animation */}
-            <div className="pointer-events-none absolute left-[calc(50%+16px)] flex items-baseline whitespace-nowrap sm:left-[calc(50%+24px)]">
-              <motion.span
-                initial={{ opacity: 0, x: 120, rotate: 10 }}
-                animate={
-                  wingsActive
-                    ? { opacity: 1, x: 0, rotate: 0 }
-                    : { opacity: 0, x: 120, rotate: 10 }
-                }
-                transition={{ duration: 0.9, ease: EASE }}
-                className="flex items-baseline"
-              >
-                <motion.span
-                  animate={
-                    rVibrating
-                      ? {
-                          x: [0, -2.5, 2.5, -2.5, 2.5, -2, 2, -1.5, 1.5, -1, 1, 0],
-                          rotate: [0, -1.8, 1.8, -1.6, 1.6, -1.2, 1.2, -0.8, 0.8, 0],
-                        }
-                      : { x: 0, rotate: 0 }
-                  }
-                  transition={
-                    rVibrating
-                      ? { duration: 1.1, ease: 'easeInOut', repeat: Infinity }
-                      : { duration: 0.25 }
-                  }
-                  className="inline-block will-change-transform text-4xl font-extrabold leading-none tracking-tight text-neutral-950 sm:text-7xl"
-                >
-                  R
-                </motion.span>
-                <span className="inline-flex">
-                  {R_REST.map((ch, idx) => {
-                    const shown = idx < rCount;
-                    return (
-                      <motion.span
-                        key={`r-${idx}`}
-                        initial={{
-                          opacity: 0,
-                          clipPath: 'inset(0% 100% 0% 0%)',
-                          y: 7,
-                          rotate: -4,
-                          scaleY: 0.85,
-                        }}
-                        animate={
-                          shown
-                            ? {
-                                opacity: 1,
-                                clipPath: 'inset(0% 0% 0% 0%)',
-                                y: 0,
-                                rotate: 0,
-                                scaleY: 1,
-                              }
-                            : {
-                                opacity: 0,
-                                clipPath: 'inset(0% 100% 0% 0%)',
-                                y: 7,
-                                rotate: -4,
-                                scaleY: 0.85,
-                              }
-                        }
-                        transition={{ duration: 0.44, ease: EASE }}
-                        className="inline-block origin-bottom-left text-4xl font-extrabold leading-none tracking-tight text-neutral-950 sm:text-7xl"
-                      >
-                        {ch}
-                      </motion.span>
-                    );
-                  })}
-                </span>
-              </motion.span>
-            </div>
+            <motion.div
+              initial={{ opacity: 0, y: 18, scale: 0.96 }}
+              animate={
+                wingsActive
+                  ? { opacity: 1, y: 0, scale: 1 }
+                  : { opacity: 0, y: 18, scale: 0.96 }
+              }
+              transition={{ duration: 0.72, ease: EASE }}
+              className="w-full"
+            >
+              <MeshLettering
+                text="Zainab Rafiqi"
+                colors={SILK_COLORS}
+                sheen={0.55}
+                gloss={0.12}
+                iridescence={0.05}
+                depth={0.55}
+                lightAngle={-20}
+                wind={1.0}
+                flow={1.0}
+                gustStrength={1.0}
+                fontSize={48}
+                fontWeight={800}
+                letterSpacing={-0.01}
+                intro={wingsActive}
+                introDuration={1.8}
+              />
+            </motion.div>
           </div>
         </div>
 

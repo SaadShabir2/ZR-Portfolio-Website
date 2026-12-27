@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, useInView, useScroll, useSpring, useTransform } from 'framer-motion';
-import { ChevronDown, ChevronUp } from 'lucide-react';
+import { ChevronDown, ChevronUp, RotateCcw } from 'lucide-react';
 
 export const KINETIC_EASE = [0.22, 1, 0.36, 1];
 
@@ -10,6 +10,61 @@ const GIFT_ASSETS = [
   { src: '/gift-red.png', alt: '', size: 22 },
   { src: '/gift-blue.png', alt: '', size: 20 },
   { src: '/gift-gold.png', alt: '', size: 21 },
+];
+
+/* Declarative reference-style winter village — 16 whole houses staggered across 3 depth rows with open snowy gaps + 12 trees */
+const VILLAGE_ITEMS = [
+  // Snowy pines nestled cleanly between house gaps (11 skyline/lane trees)
+  { src: '/village-tree.png', left: '1.8%', height: 32, bottom: 22, opacity: 0.86, z: 4 },
+  { src: '/village-tree.png', left: '11.2%', height: 36, bottom: 24, opacity: 0.84, z: 4 },
+  { src: '/village-tree.png', left: '21.8%', height: 34, bottom: 26, opacity: 0.82, z: 4 },
+  { src: '/village-tree.png', left: '31.5%', height: 39, bottom: 22, opacity: 0.88, z: 5 },
+  { src: '/village-tree.png', left: '42%', height: 31, bottom: 26, opacity: 0.82, z: 4 },
+  { src: '/village-tree.png', left: '47.2%', height: 35, bottom: 25, opacity: 0.84, z: 4 },
+  { src: '/village-tree.png', left: '54.2%', height: 34, bottom: 25, opacity: 0.84, z: 4 },
+  { src: '/village-tree.png', left: '61.5%', height: 38, bottom: 22, opacity: 0.88, z: 5 },
+  { src: '/village-tree.png', left: '72.2%', height: 32, bottom: 26, opacity: 0.82, z: 4 },
+  { src: '/village-tree.png', left: '84.5%', height: 36, bottom: 24, opacity: 0.86, z: 4 },
+  { src: '/village-tree.png', left: '98.2%', height: 33, bottom: 22, opacity: 0.86, z: 4 },
+
+  // --- Back Hillside Row (5 distant smaller houses with wide breathing room) ---
+  { src: '/village-house-brick.png', left: '8.2%', height: 42, bottom: 29, opacity: 0.88, z: 6 },
+  { src: '/village-house-cottage.png', left: '26.8%', height: 38, bottom: 29, opacity: 0.88, z: 6, flip: true },
+  { src: '/village-house-manor.png', left: '50.2%', height: 40, bottom: 30, opacity: 0.88, z: 6 },
+  { src: '/village-house-cottage.png', left: '67.2%', height: 38, bottom: 29, opacity: 0.88, z: 6 },
+  { src: '/village-house-brick.png', left: '90.8%', height: 42, bottom: 29, opacity: 0.88, z: 6, flip: true },
+
+  // --- Mid Row (5 staggered houses sitting between back & front gaps) ---
+  { src: '/village-house-cottage.png', left: '16.8%', height: 45, bottom: 22, opacity: 0.94, z: 8, flip: true },
+  { src: '/village-house-brick.png', left: '37.8%', height: 49, bottom: 22, opacity: 0.94, z: 8 },
+  { src: '/village-house-cottage.png', left: '58.2%', height: 45, bottom: 22, opacity: 0.94, z: 8, flip: true },
+  { src: '/village-house-manor.png', left: '78.2%', height: 46, bottom: 22, opacity: 0.94, z: 8, flip: true },
+  { src: '/village-house-cottage.png', left: '95.2%', height: 44, bottom: 22, opacity: 0.94, z: 8, flip: true },
+
+  // --- Front Row (6 whole main houses with decent snowy gaps framing the square) ---
+  { src: '/village-house-cottage.png', left: '5.5%', height: 54, bottom: 16, z: 10 },
+  { src: '/village-house-manor.png', left: '22.5%', height: 56, bottom: 16, z: 10 },
+  { src: '/village-house-brick.png', left: '33.8%', height: 58, bottom: 16, z: 10 },
+
+  // Centerpiece decorated Christmas tree in the open town square
+  { src: '/village-tree.png', left: '50.2%', height: 55, bottom: 16, z: 11 },
+
+  { src: '/village-house-cottage.png', left: '63.8%', height: 55, bottom: 16, z: 10, flip: true },
+  { src: '/village-house-brick.png', left: '73.5%', height: 58, bottom: 16, z: 10 },
+  { src: '/village-house-manor.png', left: '87.8%', height: 55, bottom: 16, z: 10, flip: true },
+];
+
+/* House doorstep x-positions where gifts are allowed to drop (derived from mid + front row houses) */
+const HOUSE_DROP_ZONES = [5.5, 16.8, 22.5, 33.8, 37.8, 58.2, 63.8, 73.5, 78.2, 87.8, 95.2];
+
+/* Warm vintage locality streetlamps anchoring the lanes & town square */
+const VILLAGE_LAMPS = [
+  { left: '14%' },
+  { left: '28.5%' },
+  { left: '45.5%' },
+  { left: '54.8%' },
+  { left: '72.2%' },
+  { left: '82.8%' },
 ];
 
 /* Smooth 60fps 3-layer atmospheric snowfall across sky, roofs, windows & ground */
@@ -84,10 +139,22 @@ function SnowCanvas() {
         }
 
         ctx.globalAlpha = f.alpha;
-        ctx.fillStyle = '#dde6f0';
-        ctx.beginPath();
-        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        ctx.fill();
+        if (f.layer === 2) {
+          // Soft volumetric bokeh glow on closest flakes
+          const grad = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r * 2.1);
+          grad.addColorStop(0, 'rgba(248, 252, 255, 0.95)');
+          grad.addColorStop(0.5, 'rgba(225, 236, 248, 0.55)');
+          grad.addColorStop(1, 'rgba(220, 232, 246, 0)');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r * 2.1, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.fillStyle = f.layer === 1 ? '#e9f1fa' : '#d5e2f0';
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
 
       if (!reduced) raf = requestAnimationFrame(draw);
@@ -110,29 +177,37 @@ function SnowCanvas() {
   );
 }
 
-/* Realistic crisp dual-part winter boot footprint indented in snow */
-function SnowFootprint({ left, alt, facingLeft }) {
+/* Realistic deep-snow winter boot impression with cavity shadow, pushed-up snow rim & lug treads */
+function SnowFootprint({ left, alt, facingLeft, age = 0 }) {
+  const opacity = Math.max(0.42, 1 - age * 0.025);
+  const tilt = alt ? -4 : 4;
   return (
     <svg
-      width="11"
-      height="6"
-      viewBox="0 0 12 6"
+      width="14"
+      height="8"
+      viewBox="0 0 14 8"
       aria-hidden="true"
-      className="pointer-events-none absolute -translate-x-1/2"
+      className="pointer-events-none absolute"
       style={{
         left: `${left}%`,
-        bottom: alt ? '3px' : '7px',
-        transform: `translateX(-50%) ${facingLeft ? 'scaleX(-1)' : ''}`,
+        bottom: alt ? '2px' : '6px',
+        opacity,
+        transform: `translateX(-50%) rotate(${tilt}deg) ${facingLeft ? 'scaleX(-1)' : ''}`,
       }}
     >
-      {/* Subtle sunlit white snow rim */}
-      <ellipse cx="3.2" cy="3.5" rx="2.1" ry="1.4" fill="rgba(255,255,255,0.65)" />
-      <ellipse cx="8.1" cy="3.4" rx="3.1" ry="1.75" fill="rgba(255,255,255,0.65)" />
-      {/* Cool blue-slate indented heel & treaded sole */}
-      <ellipse cx="3.2" cy="3.0" rx="1.95" ry="1.25" fill="rgba(71,85,105,0.48)" />
-      <ellipse cx="8.0" cy="2.9" rx="2.9" ry="1.55" fill="rgba(71,85,105,0.52)" />
-      <line x1="6.8" y1="2.1" x2="6.8" y2="3.7" stroke="rgba(226,236,248,0.45)" strokeWidth="0.6" />
-      <line x1="8.3" y1="2.0" x2="8.3" y2="3.8" stroke="rgba(226,236,248,0.45)" strokeWidth="0.6" />
+      {/* Pushed-up bright sunlit snow ridge around boot perimeter */}
+      <ellipse cx="3.6" cy="4.8" rx="2.7" ry="1.8" fill="rgba(255,255,255,0.88)" />
+      <ellipse cx="9.2" cy="4.6" rx="3.9" ry="2.2" fill="rgba(255,255,255,0.88)" />
+      {/* Recessed deep blue-slate shadow cavity inside the impression */}
+      <ellipse cx="3.4" cy="4.1" rx="2.2" ry="1.45" fill="rgba(82,102,130,0.44)" />
+      <ellipse cx="9.0" cy="3.95" rx="3.3" ry="1.8" fill="rgba(82,102,130,0.48)" />
+      {/* Deeper top-left inner wall shadow for real 3D recessed depth */}
+      <ellipse cx="3.1" cy="3.7" rx="1.6" ry="0.95" fill="rgba(51,69,96,0.42)" />
+      <ellipse cx="8.4" cy="3.5" rx="2.5" ry="1.15" fill="rgba(51,69,96,0.45)" />
+      {/* Subtle winter boot lug tread ridges */}
+      <line x1="7.1" y1="2.7" x2="7.3" y2="5.1" stroke="rgba(232,240,250,0.58)" strokeWidth="0.65" />
+      <line x1="8.7" y1="2.5" x2="8.9" y2="5.2" stroke="rgba(232,240,250,0.58)" strokeWidth="0.65" />
+      <line x1="10.3" y1="2.7" x2="10.4" y2="5.0" stroke="rgba(232,240,250,0.5)" strokeWidth="0.6" />
     </svg>
   );
 }
@@ -148,7 +223,7 @@ function DroppedGift({ assetIdx, left }) {
       height={gift.size}
       draggable={false}
       style={{ left: `${left}%` }}
-      className="santa-drop pointer-events-none absolute bottom-[6px] z-10 h-[21px] w-auto select-none object-contain drop-shadow-[0_2px_3px_rgba(15,23,42,0.45)]"
+      className="santa-drop pointer-events-none absolute bottom-[6px] z-[25] h-[21px] w-auto select-none object-contain drop-shadow-[0_2px_3px_rgba(15,23,42,0.45)]"
       aria-hidden="true"
     />
   );
@@ -168,18 +243,8 @@ function RealisticSideSanta({ tired, facingLeft, moving }) {
         aria-hidden="true"
       />
 
-      {/* Running Layers (Back Leg -> Front Leg -> Bouncing Green Sack -> Leaning Upper Body) */}
+      {/* Running Layers (Back Leg -> Front Leg -> Leaning Upper Body with Emerald Green Velvet Sack) */}
       <div className={`pointer-events-none absolute inset-0 transition-opacity duration-200 ${tired ? 'opacity-0' : 'opacity-100'}`}>
-        <img
-          src="/green-sack.png"
-          alt=""
-          width={29}
-          height={33}
-          draggable={false}
-          className={`absolute left-[-6px] top-[15px] z-0 h-[33px] w-[29px] -rotate-[18deg] object-contain drop-shadow-[0_2px_4px_rgba(0,0,0,0.45)] ${
-            moving ? 'santa-sack-run' : ''
-          }`}
-        />
         <img
           src="/santa-leg-back.png"
           alt=""
@@ -212,16 +277,8 @@ function RealisticSideSanta({ tired, facingLeft, moving }) {
         />
       </div>
 
-      {/* Tired Hands-on-Knees 3D Santa at the end of the track */}
+      {/* Tired Hands-on-Knees 3D Santa with Emerald Green Velvet Sack at the end of the track */}
       <div className={`pointer-events-none absolute inset-0 transition-opacity duration-200 ${tired ? 'opacity-100' : 'opacity-0'}`}>
-        <img
-          src="/green-sack.png"
-          alt=""
-          width={29}
-          height={33}
-          draggable={false}
-          className="absolute left-[-5px] top-[18px] z-0 h-[33px] w-[29px] -rotate-[18deg] object-contain drop-shadow-[0_2px_4px_rgba(0,0,0,0.45)]"
-        />
         <img
           src="/santa-tired.png"
           alt=""
@@ -261,11 +318,25 @@ export function ScrollProgress() {
   const [footprints, setFootprints] = useState([]);
 
   const lastPctRef = useRef(0);
-  const lastDropPctRef = useRef(0);
+  const lastDropHouseRef = useRef(null);
   const lastFootPctRef = useRef(0);
   const dropSeqRef = useRef(0);
   const footSeqRef = useRef(0);
   const stopTimerRef = useRef(null);
+  const inactivityTimerRef = useRef(null);
+
+  const handleResetSanta = () => {
+    setDrops([]);
+    setFootprints([]);
+    setIsTired(false);
+    setFacingLeft(false);
+    setMoving(false);
+    lastPctRef.current = 0;
+    lastDropHouseRef.current = null;
+    lastFootPctRef.current = 0;
+    if (inactivityTimerRef.current) window.clearTimeout(inactivityTimerRef.current);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   useEffect(() => {
     if (SEASON_THEME !== 'christmas') return undefined;
@@ -285,6 +356,13 @@ export function ScrollProgress() {
         setMoving(true);
         if (stopTimerRef.current) window.clearTimeout(stopTimerRef.current);
         stopTimerRef.current = window.setTimeout(() => setMoving(false), 200);
+
+        // Reset 10-second inactivity timer — clear dropped gifts if scrolling stops for 10s
+        if (inactivityTimerRef.current) window.clearTimeout(inactivityTimerRef.current);
+        inactivityTimerRef.current = window.setTimeout(() => {
+          setDrops([]);
+          lastDropHouseRef.current = null;
+        }, 10000);
       }
 
       // High-quality dual-part winter boot footprints spaced naturally behind Santa
@@ -298,12 +376,18 @@ export function ScrollProgress() {
         ]);
       }
 
-      // Drop ONLY realistic Christmas gifts along the way (forward AND returning!)
-      if (Math.abs(next - lastDropPctRef.current) >= 11 && next > 4.5 && next < 95.5) {
-        lastDropPctRef.current = next;
-        const id = dropSeqRef.current++;
-        const dropLeft = Math.max(2.5, Math.min(95, delta >= 0 ? next - 2.6 : next + 2.6));
-        setDrops((prev) => [...prev.slice(-10), { id, assetIdx: id, left: dropLeft }]);
+      // Drop realistic Christmas gifts ONLY near house doorsteps (never in open meadows/trees)
+      if (Math.abs(delta) > 0.04 && next > 3.0 && next < 97.0) {
+        const nearHouse = HOUSE_DROP_ZONES.find((hx) => Math.abs(next - hx) <= 2.4);
+        if (nearHouse !== undefined && nearHouse !== lastDropHouseRef.current) {
+          lastDropHouseRef.current = nearHouse;
+          const id = dropSeqRef.current++;
+          setDrops((prev) => {
+            // Avoid stacking two gifts at the exact same house
+            const filtered = prev.filter((item) => Math.abs(item.left - nearHouse) > 2.0);
+            return [...filtered.slice(-10), { id, assetIdx: id, left: nearHouse }];
+          });
+        }
       }
 
       lastPctRef.current = next;
@@ -312,6 +396,7 @@ export function ScrollProgress() {
     return () => {
       unsubscribe();
       if (stopTimerRef.current) window.clearTimeout(stopTimerRef.current);
+      if (inactivityTimerRef.current) window.clearTimeout(inactivityTimerRef.current);
     };
   }, [smoothProgress]);
 
@@ -334,30 +419,84 @@ export function ScrollProgress() {
     }
 
     return (
-      <div className="relative h-[96px] w-full overflow-hidden border-t border-neutral-800 bg-[#1a224d]">
-        {/* Original Snowy Christmas Village Houses — exact 1:1 size with uneven snowy gaps (6 big houses) */}
-        <div
+      <div className="relative h-[96px] w-full overflow-hidden border-t border-neutral-800 bg-[#13203d]">
+        {/* Empty Starry Winter-Night Backdrop (no baked-in Santa, no NORTH POLE sign, no half-houses) */}
+        <img
+          src="/village-bg.jpg"
+          alt=""
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[length:auto_100%] bg-[center_45%] bg-repeat-x"
-          style={{
-            backgroundImage: "url('/village-bg.jpg')",
-          }}
+          draggable={false}
+          className="pointer-events-none absolute inset-0 h-full w-full select-none object-cover object-[center_64%]"
         />
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#06091a]/30 via-transparent to-transparent" />
+
+        {/* Layered Transparent Village Sprites (3 neighborhood clusters + town square + 12 trees) */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 overflow-hidden">
+          {/* Subtle snow-lit ground shadow band tying houses into one grounded locality */}
+          <div className="pointer-events-none absolute inset-x-0 bottom-[15px] z-[6] h-[14px] bg-gradient-to-t from-slate-700/20 via-slate-600/10 to-transparent" />
+
+          {VILLAGE_ITEMS.map((item, idx) => (
+            <img
+              key={`${item.src}-${idx}`}
+              src={item.src}
+              alt=""
+              draggable={false}
+              className="pointer-events-none absolute w-auto -translate-x-1/2 select-none object-contain saturate-[0.85] drop-shadow-[0_3px_6px_rgba(6,10,24,0.4)]"
+              style={{
+                left: item.left,
+                bottom: `${item.bottom}px`,
+                height: `${item.height}px`,
+                opacity: item.opacity ?? 1,
+                zIndex: item.z,
+                transform: `translateX(-50%)${item.flip ? ' scaleX(-1)' : ''}`,
+              }}
+            />
+          ))}
+
+          {/* Vintage glowing streetlamps linking West Lane, Town Square & East Lane */}
+          {VILLAGE_LAMPS.map((lamp) => (
+            <div
+              key={lamp.left}
+              className="pointer-events-none absolute bottom-[16px] z-[12] -translate-x-1/2"
+              style={{ left: lamp.left }}
+            >
+              {/* Soft warm halo */}
+              <span className="pointer-events-none absolute -top-[4px] left-1/2 h-[18px] w-[18px] -translate-x-1/2 rounded-full bg-amber-300/35 blur-[5px]" />
+              {/* Tiny lantern head + iron post */}
+              <svg width="8" height="24" viewBox="0 0 8 24" className="block" aria-hidden="true">
+                <rect x="3.2" y="6" width="1.6" height="18" fill="#1e293b" />
+                <rect x="2" y="22.5" width="4" height="1.5" rx="0.5" fill="#0f172a" />
+                <path d="M1.5 5.5 L4 1.8 L6.5 5.5 Z" fill="#1e293b" />
+                <rect x="2.1" y="4.8" width="3.8" height="3.2" rx="0.6" fill="#fde68a" />
+              </svg>
+            </div>
+          ))}
+        </div>
 
         {/* 3-Layer 60fps Snowfall across sky, roofs, windows & foreground */}
         <SnowCanvas />
 
-        {/* Subtle Non-Intrusive Hide Arrow */}
-        <button
-          type="button"
-          onClick={() => setCollapsed(true)}
-          aria-label="Hide Christmas Santa panel"
-          title="Hide Santa bar"
-          className="absolute right-2 top-1.5 z-40 flex h-5 w-5 items-center justify-center rounded-full bg-black/45 text-white/70 backdrop-blur-sm transition hover:bg-black/75 hover:text-white cursor-pointer"
-        >
-          <ChevronUp className="h-3.5 w-3.5" />
-        </button>
+        {/* Subtle Panel Controls: Refresh to Start + Hide Arrow */}
+        <div className="absolute right-2 top-1.5 z-40 flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={handleResetSanta}
+            aria-label="Reset Santa to start"
+            title="Send Santa back to start"
+            className="flex h-5 w-5 items-center justify-center rounded-full bg-black/45 text-white/75 backdrop-blur-sm transition hover:bg-black/75 hover:text-white cursor-pointer"
+          >
+            <RotateCcw className="h-3 w-3" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setCollapsed(true)}
+            aria-label="Hide Christmas Santa panel"
+            title="Hide Santa bar"
+            className="flex h-5 w-5 items-center justify-center rounded-full bg-black/45 text-white/75 backdrop-blur-sm transition hover:bg-black/75 hover:text-white cursor-pointer"
+          >
+            <ChevronUp className="h-3.5 w-3.5" />
+          </button>
+        </div>
 
         {/* Dropped Realistic Christmas Gifts (ONLY gifts) */}
         {drops.map((item) => (
@@ -374,8 +513,14 @@ export function ScrollProgress() {
 
         {/* Seamlessly Blended White Snow Ground Path + Dual-Part Boot Footprints */}
         <div aria-hidden="true" className="snow-track-bar pointer-events-none absolute inset-x-0 bottom-0 z-20 h-[18px]">
-          {footprints.map((fp) => (
-            <SnowFootprint key={fp.id} left={fp.left} alt={fp.alt} facingLeft={fp.facingLeft} />
+          {footprints.map((fp, i) => (
+            <SnowFootprint
+              key={fp.id}
+              left={fp.left}
+              alt={fp.alt}
+              facingLeft={fp.facingLeft}
+              age={footprints.length - 1 - i}
+            />
           ))}
         </div>
       </div>

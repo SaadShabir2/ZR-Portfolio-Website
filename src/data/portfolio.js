@@ -355,6 +355,7 @@ export const FEATURED_AWARD = {
   description:
     'Honoured for consistently exceeding expectations through exceptional performance, operational excellence, and industry-leading booking-to-purchase order conversion.',
   signatories: 'Ramakant Sharma (Founder & CEO) • Sonal Tayal (Head – HR)',
+  postUrl: 'https://lnkd.in/p/gU2nNtQb',
 };
 
 export const CERTIFICATIONS = [

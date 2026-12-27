@@ -5,6 +5,7 @@ import {
   Box,
   Building2,
   ClipboardList,
+  ExternalLink,
   GraduationCap,
   Home,
   LayoutGrid,
@@ -28,6 +29,7 @@ import {
   TICKER_ITEMS,
 } from './data/portfolio';
 import ThreeIntro from './components/ThreeIntro';
+import MeshLettering from './components/MeshLettering';
 import ProjectSection from './components/ProjectSection';
 import ContactSection from './components/ContactSection';
 import {
@@ -38,6 +40,8 @@ import {
   StatRingCard,
   TickerBanner,
 } from './components/UiPrimitives';
+
+const SILK_COLORS = ['#13867F', '#F7B267'];
 
 const SERVICE_ICONS = {
   Home,
@@ -216,9 +220,21 @@ export default function App() {
       </header>
 
       <main>
-        {/* Hero Section */}
-        <section className="relative overflow-hidden bg-[#FAFAFA] px-5 pb-20 pt-24 text-center md:pt-28">
-          <div className="mx-auto max-w-3xl">
+        {/* Hero Section — crisp white canvas with subtle architectural dot texture & hairline divider */}
+        <section className="relative overflow-hidden border-b border-neutral-200/80 bg-white px-5 pb-16 pt-16 text-center md:pb-20 md:pt-20">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 opacity-[0.45]"
+            style={{
+              backgroundImage: 'radial-gradient(rgba(15,23,42,0.09) 1px, transparent 1px)',
+              backgroundSize: '26px 26px',
+            }}
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-white/90 to-transparent"
+          />
+          <div className="relative z-10 mx-auto max-w-3xl">
             <motion.div
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
@@ -233,9 +249,27 @@ export default function App() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, delay: 0.08, ease: KINETIC_EASE }}
-              className="mb-3 text-4xl font-extrabold leading-[1.08] tracking-tight text-neutral-950 sm:text-5xl md:text-6xl"
+              className="mx-auto mb-3 max-w-2xl"
             >
-              Zainab Rafiqi
+              <span className="sr-only">Zainab Rafiqi</span>
+              <MeshLettering
+                text="Zainab Rafiqi"
+                colors={SILK_COLORS}
+                sheen={1.1}
+                gloss={0.45}
+                iridescence={0.9}
+                depth={0.5}
+                lightAngle={-35}
+                wind={1.0}
+                flow={1.0}
+                gustStrength={1.0}
+                fontSize={62}
+                fontWeight={800}
+                letterSpacing={-0.01}
+                intro={!showIntro}
+                introDuration={1.8}
+                className="mx-auto"
+              />
             </motion.h1>
 
             <motion.h2
@@ -554,6 +588,17 @@ export default function App() {
                   </h3>
                   <p className="mt-1 text-sm font-bold text-[#ff4d00]">{FEATURED_AWARD.issuer}</p>
                 </div>
+                {FEATURED_AWARD.postUrl && (
+                  <a
+                    href={FEATURED_AWARD.postUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-neutral-700 bg-neutral-900 px-4 py-2 text-xs font-bold uppercase tracking-wider text-white transition hover:-translate-y-0.5 hover:border-[#ff4d00] hover:bg-[#ff4d00] hover:text-white"
+                  >
+                    <span>View Post</span>
+                    <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                  </a>
+                )}
               </div>
               <p className="mt-4 max-w-3xl text-sm leading-relaxed text-neutral-300">
                 {FEATURED_AWARD.description}

@@ -155,20 +155,24 @@ export default function ProjectSection() {
   }, [lightboxProject, totalSlides]);
 
   return (
-    <section id="projects" className="bg-[#FAFAFA] py-20 md:py-24">
+    <section id="projects" className="bg-[#FAFAFA] py-16 md:py-22">
       <div className="mx-auto max-w-[1140px] px-5 md:px-6">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.25 }}
           transition={{ duration: 0.65, ease: KINETIC_EASE }}
+          className="mx-auto max-w-2xl text-center"
         >
           <p className="mb-2 text-xs font-extrabold uppercase tracking-[0.14em] text-[#ff4d00]">
             Selected Work
           </p>
-          <h2 className="mb-2 text-3xl font-extrabold tracking-tight text-neutral-950 md:text-4xl">
+          <h2 className="mb-3 text-3xl font-extrabold tracking-tight text-neutral-950 md:text-4xl">
             Featured Projects
           </h2>
+          <p className="text-sm text-neutral-500 md:text-base">
+            Curated residential and commercial spaces &mdash; filter by category or studio.
+          </p>
         </motion.div>
 
         {/* Dual Filter Controls: Category + Studio */}
